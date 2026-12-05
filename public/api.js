@@ -216,9 +216,9 @@ act('focusai', function () {
   }
 });
 var ROLE_SPOTLIGHT = {
-  seeker: { icon: '🔎', tag: 'For job seekers', title: 'Find verified work near you with zero guesswork', desc: 'Upload a PDF resume, extract skills with one click, see explainable 0–100 match scores, and track every application stage.', chips: ['Verified employers', '0–100 match score', 'Free for seekers'], cta1: ['#jobs', 'Find nearby jobs'], cta2: ['#seeker-dashboard', 'Open seeker workspace'] },
-  employer: { icon: '🏢', tag: 'For employers', title: 'Hire local talent with transparent ranking', desc: 'Draft listings from a brief, get verified to publish instantly, review ranked applicants, download resumes, and message candidates directly.', chips: ['Verified badge', 'Ranked applicants', 'Direct messaging'], cta1: ['#employer-jobs-new', 'Post a job'], cta2: ['#employer-dashboard', 'Open employer workspace'] },
-  admin: { icon: '🛡️', tag: 'For administrators', title: 'Keep every listing and company trustworthy', desc: 'Review verification documents, moderate flagged listings, resolve reports and contact messages, tune match weights, and manage API keys.', chips: ['Verification queue', 'Moderation tools', 'Audit logs'], cta1: ['#admin-verifications', 'Verification queue'], cta2: ['#admin-dashboard', 'Open admin console'] },
+  seeker: { icon: ICON('search'), tag: 'For job seekers', title: 'Find verified work near you with zero guesswork', desc: 'Upload a PDF resume, extract skills with one click, see explainable 0–100 match scores, and track every application stage.', chips: ['Verified employers', '0–100 match score', 'Free for seekers'], cta1: ['#jobs', 'Find nearby jobs'], cta2: ['#seeker-dashboard', 'Open seeker workspace'] },
+  employer: { icon: ICON('office'), tag: 'For employers', title: 'Hire local talent with transparent ranking', desc: 'Draft listings from a brief, get verified to publish instantly, review ranked applicants, download resumes, and message candidates directly.', chips: ['Verified badge', 'Ranked applicants', 'Direct messaging'], cta1: ['#employer-jobs-new', 'Post a job'], cta2: ['#employer-dashboard', 'Open employer workspace'] },
+  admin: { icon: ICON('shield'), tag: 'For administrators', title: 'Keep every listing and company trustworthy', desc: 'Review verification documents, moderate flagged listings, resolve reports and contact messages, tune match weights, and manage API keys.', chips: ['Verification queue', 'Moderation tools', 'Audit logs'], cta1: ['#admin-verifications', 'Verification queue'], cta2: ['#admin-dashboard', 'Open admin console'] },
 };
 function positionRoleThumb(btn) {
   var thumb = document.querySelector('.role-thumb');
@@ -290,7 +290,7 @@ var FILTERS = '<label class="mu" style="margin-top:10px">Keyword</label><input i
   '<label class="mu" style="margin-top:10px">Posted</label><select id="pst"><option value="">Any time</option><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select>' +
   '<label class="mu" style="margin-top:10px">Sort by</label><select id="srt"><option value="distance">Nearest</option><option value="newest">Newest</option><option value="salary">Highest salary</option><option value="match">Best match</option></select>' +
   '<label class="mu" style="margin-top:10px;display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="allloc"> Show all areas</label>' +
-  '<button class="btn sm" id="geo" data-act="geo" style="margin:10px 0 4px">📍 Enable my location</button><p class="mu" id="cn" style="font-size:12px"></p>';
+  '<button class="btn sm" id="geo" data-act="geo" style="margin:10px 0 4px">' + ICON('map') + ' Enable my location</button><p class="mu" id="cn" style="font-size:12px"></p>';
 var GM_PROMISE = null, GM_DARK = [
   { elementType: 'geometry', stylers: [{ color: '#0f172a' }] },
   { elementType: 'labels.text.stroke', stylers: [{ color: '#0f172a' }] },
@@ -383,9 +383,9 @@ P.jobs.init = function () {
     var j = data.jobs.filter(function (x) { return x.id === sel; })[0];
     var c = (j && j.lat != null && j.lng != null) ? { lat: j.lat, lng: j.lng } : (viewCenter || currentCenter());
     var gmHref = 'https://www.google.com/maps/search/?api=1&query=' + c.lat + ',' + c.lng;
-    var msg = LOC ? '🟢 <b>Your current location is active</b>' + (locLabel ? ' · ' + esc(locLabel) : '') + ' <span class="mu">(' + LOC.lat + ', ' + LOC.lng + ')</span>'
-      : GEO_STATE === 'denied' ? '⚠️ <b>Location access is blocked</b> — allow location in your browser bar or search by city.'
-      : '📍 <b>Enable your current location</b> to center the map on jobs near you.';
+    var msg = LOC ? '<i class="loc-dot ok"></i><b>Your current location is active</b>' + (locLabel ? ' · ' + esc(locLabel) : '') + ' <span class="mu">(' + LOC.lat + ', ' + LOC.lng + ')</span>'
+      : GEO_STATE === 'denied' ? '<i class="loc-dot warn"></i><b>Location access is blocked</b> — allow location in your browser bar or search by city.'
+      : '<i class="loc-dot"></i><b>Enable your current location</b> to center the map on jobs near you.';
     var locBtns = LOC ? '<button class="btn sm" data-act="geo">↻ Update location</button><button class="btn sm" data-act="clearloc">Use demo area</button>'
       : '<button class="btn pri sm" data-act="geo">Enable current location</button>';
     // Without a Google Maps API key there is only one real map view: the interactive
@@ -942,13 +942,13 @@ R['seeker-dashboard'][2] = function () { return AS(async function () {
 }); };
 R['seeker-profile'][2] = function () { return AS(async function () {
   var p = (await api('GET', '/api/seeker/profile')).profile;
-  return '<p class="mu" style="margin-bottom:10px">Profile completion: ' + p.completion + '%</p>' + FM('profile', [['Full name', 'name', 'text'], ['Headline', 'headline', 'text', 'e.g. Frontend developer'], ['City', 'city', 'text'], ['State', 'state', 'text'], ['Phone', 'phone', 'tel'], ['Education', 'education', 'text'], ['Skills (comma separated)', 'skills', 'text'], ['Languages', 'languages', 'text'], ['Preferred industries (comma separated)', 'pref_industries', 'text'], ['Experience (years)', 'experience', 'number'], ['Expected salary (₹ / month)', 'expected_salary', 'text'], ['Employment type', 'emp_type', 'select', [''].concat(EMP)], ['Work mode', 'work_mode', 'select', [''].concat(MODES)], ['Latitude (for nearby jobs)', 'lat', 'number'], ['Longitude', 'lng', 'number'], ['Visible in employer candidate search', 'discoverable', 'select', [['1', 'Yes: employers can find my profile'], ['0', 'No: only employers I apply to see it']]], ['Bio', 'bio', 'area', 'Tell employers about yourself']], p, [['Save profile']]) + '<p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="geofill">📍 Fill coordinates from my location</button><button class="btn sm" data-act="geolookup">🔍 Lookup city coordinates</button></p>';
+  return '<p class="mu" style="margin-bottom:10px">Profile completion: ' + p.completion + '%</p>' + FM('profile', [['Full name', 'name', 'text'], ['Headline', 'headline', 'text', 'e.g. Frontend developer'], ['City', 'city', 'text'], ['State', 'state', 'text'], ['Phone', 'phone', 'tel'], ['Education', 'education', 'text'], ['Skills (comma separated)', 'skills', 'text'], ['Languages', 'languages', 'text'], ['Preferred industries (comma separated)', 'pref_industries', 'text'], ['Experience (years)', 'experience', 'number'], ['Expected salary (₹ / month)', 'expected_salary', 'text'], ['Employment type', 'emp_type', 'select', [''].concat(EMP)], ['Work mode', 'work_mode', 'select', [''].concat(MODES)], ['Latitude (for nearby jobs)', 'lat', 'number'], ['Longitude', 'lng', 'number'], ['Visible in employer candidate search', 'discoverable', 'select', [['1', 'Yes: employers can find my profile'], ['0', 'No: only employers I apply to see it']]], ['Bio', 'bio', 'area', 'Tell employers about yourself']], p, [['Save profile']]) + '<p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="geofill">' + ICON('map') + ' Fill coordinates from my location</button><button class="btn sm" data-act="geolookup">' + ICON('search') + ' Lookup city coordinates</button></p>';
 }); };
 FORMS.profile = function (d) { return api('PUT', '/api/seeker/profile', d).then(function () { toast('Profile saved. Your match scores were refreshed.'); }); };
 R['seeker-resume'][2] = function () { return AS(async function () {
   var p = (await api('GET', '/api/seeker/profile')).profile;
   return '<div class="gl c"><h3>Upload resume (PDF only, up to 2 MB)</h3><p style="margin:8px 0 12px">Your resume is stored privately and shared only with employers you apply to. Skill suggestions require your review before saving.</p>' +
-    (p.hasResume ? '<p style="margin-bottom:12px">Current file: <b>' + esc(p.resumeName) + '</b> <button class="btn sm" data-act="dlresume">Download</button> <button class="btn sm pri" data-act="extractskills">✨ Suggest skills from resume</button> <button class="btn sm d" data-act="delresume" data-confirm="1">Delete</button></p>' : '<p class="mu" style="margin-bottom:12px">No resume uploaded yet.</p>') +
+    (p.hasResume ? '<p style="margin-bottom:12px">Current file: <b>' + esc(p.resumeName) + '</b> <button class="btn sm" data-act="dlresume">Download</button> <button class="btn sm pri" data-act="extractskills">' + ICON('sparkle') + ' Suggest skills from resume</button> <button class="btn sm d" data-act="delresume" data-confirm="1">Delete</button></p>' : '<p class="mu" style="margin-bottom:12px">No resume uploaded yet.</p>') +
     '<input type="file" accept="application/pdf" data-resume></div><div id="skill-suggestions" style="margin-top:14px"></div>';
 }); };
 act('extractskills', function () {
@@ -1029,7 +1029,7 @@ R['employer-dashboard'][2] = function () { return AS(async function () {
 }); };
 R['employer-company'][2] = function () { return AS(async function () {
   var c = (await api('GET', '/api/employer/company')).company;
-  return '<p style="margin-bottom:12px">Verification: ' + B(c.verification) + '</p>' + logoBlock(c) + FM('company', [['Company name', 'name', 'text'], ['Industry', 'industry', 'select', Object.keys(IC)], ['Website', 'website', 'url', 'https://'], ['Phone', 'phone', 'tel'], ['Business email', 'email', 'email'], ['Address', 'address', 'text'], ['City', 'city', 'text'], ['Latitude (map position)', 'lat', 'number'], ['Longitude', 'lng', 'number'], ['Description', 'description', 'area', 'About your company']], c, [['Save company']]) + '<p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="geofill">📍 Use my current location for the map</button><button class="btn sm" data-act="geolookup">🔍 Lookup city coordinates</button></p>';
+  return '<p style="margin-bottom:12px">Verification: ' + B(c.verification) + '</p>' + logoBlock(c) + FM('company', [['Company name', 'name', 'text'], ['Industry', 'industry', 'select', Object.keys(IC)], ['Website', 'website', 'url', 'https://'], ['Phone', 'phone', 'tel'], ['Business email', 'email', 'email'], ['Address', 'address', 'text'], ['City', 'city', 'text'], ['Latitude (map position)', 'lat', 'number'], ['Longitude', 'lng', 'number'], ['Description', 'description', 'area', 'About your company']], c, [['Save company']]) + '<p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="geofill">' + ICON('map') + ' Use my current location for the map</button><button class="btn sm" data-act="geolookup">' + ICON('search') + ' Lookup city coordinates</button></p>';
 }); };
 function logoBlock(c) {
   return '<div class="gl c" style="margin-bottom:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">' + (c.hasLogo ? '<img src="/api/companies/' + c.id + '/logo?v=' + Date.now() + '" alt="Company logo" style="width:64px;height:64px;border-radius:14px;object-fit:cover">' : AV(c.name || 'Co')) +
@@ -1047,7 +1047,7 @@ var JF_FIELDS = function () { return [['Job title', 'title', 'text'], ['Industry
 var JBTNS = [['Submit for publishing', '1'], ['Save draft', '0', '']];
 R['employer-jobs-new'][2] = function () {
   EDIT = null;
-  return '<div style="margin-bottom:16px">' + FM('jobdraft', [['✨ Draft job post from a short brief (review before submitting)', 'brief', 'area', 'e.g. Hiring a full-time React frontend developer with 2 years experience, hybrid in Patna, salary 25000-40000']], {}, [['Generate draft', null, '']]) + '</div>' +
+  return '<div style="margin-bottom:16px">' + FM('jobdraft', [[ICON('sparkle') + ' Draft job post from a short brief (review before submitting)', 'brief', 'area', 'e.g. Hiring a full-time React frontend developer with 2 years experience, hybrid in Patna, salary 25000-40000']], {}, [['Generate draft', null, '']]) + '</div>' +
     FM('job', JF_FIELDS(), { vacancies: 1, experience: 0 }, JBTNS);
 };
 FORMS.jobdraft = function (d) {
