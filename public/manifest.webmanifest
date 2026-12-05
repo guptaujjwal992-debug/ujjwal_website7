@@ -1,0 +1,18 @@
+{
+  "name": "EMPLOY — Local Opportunities Marketplace",
+  "short_name": "EMPLOY",
+  "description": "Discover verified job opportunities near you with interactive map discovery and AI matching.",
+  "start_url": "/#home",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#08081a",
+  "theme_color": "#08081a",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

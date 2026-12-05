@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EMPLOY — Marketing Reel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05050d;
+    --ac1:#8b5cf6; --ac2:#22d3ee; --ac3:#34d399;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#000;height:100%;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center}
+  #stage-wrap{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:#000}
+  #stage{
+    position:relative;
+    width:1920px;height:1080px;
+    background:var(--bg);
+    overflow:hidden;
+    font-family:'Inter',sans-serif;
+    color:#fff;
+    transform-origin:center center;
+  }
+  /* ---- ambient bg ---- */
+  #bgglow{position:absolute;inset:0;z-index:0;
+    background:
+      radial-gradient(42% 46% at 18% 18%, rgba(139,92,246,.16), transparent 70%),
+      radial-gradient(40% 44% at 85% 20%, rgba(34,211,238,.13), transparent 70%),
+      radial-gradient(46% 50% at 60% 90%, rgba(52,211,153,.10), transparent 70%);
+  }
+  .bokeh{position:absolute;border-radius:50%;filter:blur(2px);opacity:.35;z-index:0;pointer-events:none;
+    background:radial-gradient(circle, rgba(255,255,255,.9), rgba(255,255,255,0) 70%);}
+  #grain{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:.035;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    background-size:220px 220px;}
+  #vignette{position:absolute;inset:0;z-index:4;pointer-events:none;
+    background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%);}
+
+  /* ---- scenes ---- */
+  .scene{position:absolute;inset:0;z-index:2;opacity:0;display:flex;align-items:center;justify-content:center;flex-direction:column}
+  .scene.device{justify-content:flex-start;padding-top:86px}
+  .logo-mark{display:flex;align-items:center;gap:22px}
+  .logo-sq{width:88px;height:88px;border-radius:24px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--ac1),var(--ac2));
+    box-shadow:0 0 0 1px rgba(255,255,255,.25) inset, 0 30px 70px -20px rgba(139,92,246,.55);
+    font:800 42px 'Plus Jakarta Sans',sans-serif;}
+  .logo-word{font:800 72px 'Plus Jakarta Sans',sans-serif;letter-spacing:.01em}
+  .tagline{margin-top:28px;font:500 26px 'Inter',sans-serif;color:rgba(255,255,255,.62);letter-spacing:.02em}
+
+  .frame-wrap{position:relative;width:1360px;height:700px;perspective:1600px}
+  .frame{position:relative;width:100%;height:100%;border-radius:22px;overflow:hidden;
+    background:#0b0b18;border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 60px 140px -40px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.04) inset;}
+  .frame-bar{height:38px;display:flex;align-items:center;gap:8px;padding:0 16px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08)}
+  .dot{width:11px;height:11px;border-radius:50%}
+  .dot.r{background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
+  .frame-img-wrap{position:absolute;inset:0;top:38px;overflow:hidden}
+  .frame-img-wrap img{position:absolute;left:0;top:0;width:100%;height:auto;display:block}
+
+  .cap{position:absolute;left:150px;bottom:96px;z-index:3;max-width:900px}
+  .cap-tag{font:700 15px 'Inter',sans-serif;letter-spacing:.22em;text-transform:uppercase;
+    background:linear-gradient(90deg,var(--ac1),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent;
+    margin-bottom:14px;display:flex;align-items:center;gap:10px}
+  .cap-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ac2);box-shadow:0 0 12px var(--ac2)}
+  .cap-h{font:700 46px/1.25 'Plus Jakarta Sans',sans-serif;letter-spacing:-0.01em}
+
+  .end-cta{margin-top:44px;display:inline-flex;align-items:center;gap:14px;padding:18px 34px;border-radius:99px;
+    background:linear-gradient(135deg,var(--ac1),var(--ac2));font:700 22px 'Plus Jakarta Sans',sans-serif;color:#060613;
+    box-shadow:0 30px 60px -20px rgba(139,92,246,.6);}
+  .end-url{margin-top:22px;font:500 20px 'Inter',sans-serif;color:rgba(255,255,255,.5);letter-spacing:.04em}
+
+  #soundbtn{position:fixed;right:28px;bottom:26px;z-index:50;background:rgba(10,10,20,.6);border:1px solid rgba(255,255,255,.25);
+    color:#fff;font:600 14px 'Inter',sans-serif;padding:11px 18px;border-radius:99px;cursor:pointer;backdrop-filter:blur(10px)}
+  #soundbtn:hover{background:rgba(255,255,255,.12)}
+</style>
+</head>
+<body>
+<div id="stage-wrap">
+  <div id="stage">
+    <div id="bgglow"></div>
+    <div id="bokeh-layer"></div>
+
+    <!-- Scene 0: Logo intro -->
+    <div class="scene" id="s0">
+      <div class="logo-mark">
+        <div class="logo-sq">E</div>
+        <div class="logo-word">EMPLOY</div>
+      </div>
+      <div class="tagline">Find work. Faster. Verified.</div>
+    </div>
+
+    <!-- Scene 1: Hero -->
+    <div class="scene device" id="s1">
+      <div class="frame-wrap"><div class="frame">
+        <div class="frame-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+        <div class="frame-img-wrap"><img src="assets/01-hero.jpg"></div>
+      </div></div>
+    </div>
+    <div class="cap" id="c1">
+      <div class="cap-tag">01 — Discovery</div>
+      <div class="cap-h">Your next opportunity<br>is closer than you think.</div>
+    </div>
+
+    <!-- Scene 2: Industries -->
+    <div class="scene device" id="s2">
+      <div class="frame-wrap"><div class="frame">
+        <div class="frame-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+        <div class="frame-img-wrap"><img src="assets/02-industries.jpg"></div>
+      </div></div>
+    </div>
+    <div class="cap" id="c2">
+      <div class="cap-tag">02 — Categories</div>
+      <div class="cap-h">Every industry.<br>One platform.</div>
+    </div>
+
+    <!-- Scene 3: Cube / trust -->
+    <div class="scene device" id="s3">
+      <div class="frame-wrap"><div class="frame">
+        <div class="frame-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+        <div class="frame-img-wrap"><img src="assets/03-cube-trust.jpg"></div>
+      </div></div>
+    </div>
+    <div class="cap" id="c3">
+      <div class="cap-tag">03 — Intelligence</div>
+      <div class="cap-h">AI matching<br>you can actually trust.</div>
+    </div>
+
+    <!-- Scene 4: Onboarding -->
+    <div class="scene device" id="s4">
+      <div class="frame-wrap"><div class="frame">
+        <div class="frame-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+        <div class="frame-img-wrap"><img src="assets/05-onboarding.jpg"></div>
+      </div></div>
+    </div>
+    <div class="cap" id="c4">
+      <div class="cap-tag">04 — Onboarding</div>
+      <div class="cap-h">A guided start,<br>tailored to you.</div>
+    </div>
+
+    <!-- Scene 5: Employer CTA -->
+    <div class="scene device" id="s5">
+      <div class="frame-wrap"><div class="frame">
+        <div class="frame-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+        <div class="frame-img-wrap"><img src="assets/04-employer-cta.jpg"></div>
+      </div></div>
+    </div>
+    <div class="cap" id="c5">
+      <div class="cap-tag">05 — For Employers</div>
+      <div class="cap-h">Hire with confidence.<br>Verified, every time.</div>
+    </div>
+
+    <!-- Scene 6: End card -->
+    <div class="scene" id="s6">
+      <div class="logo-mark">
+        <div class="logo-sq">E</div>
+        <div class="logo-word">EMPLOY</div>
+      </div>
+      <div class="tagline">Location-intelligent hiring for everyone.</div>
+      <div class="end-cta">Get started →</div>
+      <div class="end-url">employ.in</div>
+    </div>
+
+    <div id="vignette"></div>
+    <div id="grain"></div>
+  </div>
+</div>
+<button id="soundbtn">🔈 Enable sound</button>
+<audio id="bed" src="music.mp3" preload="auto"></audio>
+
+<script src="gsap.min.js"></script>
+<script src="timeline.js"></script>
+</body>
+</html>

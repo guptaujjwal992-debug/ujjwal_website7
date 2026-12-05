@@ -1,0 +1,17 @@
+services:
+  employ:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      DATA_DIR: /data
+      TRUST_PROXY: "0"
+      JWT_SECRET: ${JWT_SECRET:-change-me-to-a-64-char-random-secret}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-EMPLOY <onboarding@resend.dev>}
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

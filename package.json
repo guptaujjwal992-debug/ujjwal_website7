@@ -1,0 +1,13 @@
+{
+  "name": "employ-app",
+  "version": "1.1.0",
+  "description": "EMPLOY - location-based jobs marketplace (zero-dependency Node.js backend + web app)",
+  "main": "server.js",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "seed": "node --no-warnings server.js --seed-only",
+    "test": "node --no-warnings test.js"
+  },
+  "license": "UNLICENSED"
+}
