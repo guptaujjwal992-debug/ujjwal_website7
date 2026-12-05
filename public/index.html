@@ -1824,7 +1824,16 @@ form.f .full { grid-column: 1 / -1; }
   transition: border-color 0.18s, transform 0.15s;
 }
 .opt:hover { border-color: rgba(255, 255, 255, 0.45); transform: translateX(3px); }
-.opt span:last-child { color: var(--accent-3); }
+.opt span:last-child { color: var(--accent-3); transition: transform 0.18s ease; }
+.opt:hover span:last-child { transform: translateX(3px); }
+.path-grid .opt { opacity: 0; animation: ai-q-in 0.45s cubic-bezier(.2,.8,.2,1) forwards; }
+.path-count { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin: -4px 0 10px; }
+.path-grid .gl.c:hover .bento-ic { transform: scale(1.1) rotate(-4deg); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -8px 12px rgba(0, 0, 0, 0.18), 0 14px 30px -8px rgba(139, 92, 246, 0.8); }
+.path-grid .gl.c:nth-child(2) .bento-ic { background: linear-gradient(135deg, rgba(52, 211, 153, 0.42), rgba(34, 211, 238, 0.26)); }
+.path-grid .gl.c:nth-child(2) .bento-ic::before { background: conic-gradient(from 0deg, #34d399, #22d3ee, #34d399); }
+.path-grid .gl.c:nth-child(3) .bento-ic { background: linear-gradient(135deg, rgba(248, 113, 113, 0.42), rgba(251, 191, 36, 0.26)); }
+.path-grid .gl.c:nth-child(3) .bento-ic::before { background: conic-gradient(from 0deg, #f87171, #fbbf24, #f87171); }
+@media (prefers-reduced-motion: reduce) { .path-grid .opt { animation: none; opacity: 1; } }
 .ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); }
 .ul li { margin: 5px 0; }
 .ul b { color: #fff; }
