@@ -595,7 +595,8 @@ P.job = function (n) {
   }) + '</div>';
 };
 FORMS.report = function (d) { var m = location.hash.match(/job-(\d+)/); return api('POST', '/api/jobs/' + m[1] + '/report', { reason: d.reason }).then(function () { toast('Thanks. Our moderators will review this listing.'); }); };
-P.companies = function () { return '<div class="w pg">' + H('Companies', 'Employers on EMPLOY. Verified status is granted only by an admin.') + AS(async function () { var cs = (await api('GET', '/api/companies')).companies; return '<div class="g3">' + cs.map(function (c) { return '<a class="gl c" href="#company-' + c.id + '"><h3>' + esc(c.name) + '</h3><p>' + esc(c.industry || '') + '</p><p style="margin-top:6px">' + B(c.verification) + ' <span class="bd">' + c.openings + ' open</span></p></a>'; }).join('') + '</div>'; }) + '</div>'; };
+var CO_ICON = { IT: 'laptop', Hospitality: 'bed', 'Food Services': 'utensils', Retail: 'bag', Healthcare: 'pulse', Logistics: 'truck', 'Customer Support': 'headset', Construction: 'hardhat', Education: 'cap', 'Banking and Finance': 'bank' };
+P.companies = function () { return '<div class="w pg">' + H('Companies', 'Employers on EMPLOY. Verified status is granted only by an admin.') + AS(async function () { var cs = (await api('GET', '/api/companies')).companies; return '<div class="g3 co-grid">' + cs.map(function (c, i) { return '<a class="gl c co-card" href="#company-' + c.id + '" style="animation-delay:' + (i * .05) + 's"><div class="co-ic">' + ICON(CO_ICON[c.industry] || 'office') + '</div><h3>' + esc(c.name) + '</h3><p>' + esc(c.industry || '') + '</p><p style="margin-top:6px">' + B(c.verification) + ' <span class="bd">' + c.openings + ' open</span></p></a>'; }).join('') + '</div>'; }) + '</div>'; };
 P.company = function (n) {
   return '<div class="w pg"><a class="mu" href="#companies">← Companies</a>' + AS(async function () {
     var d = await api('GET', '/api/companies/' + n), c = d.company;

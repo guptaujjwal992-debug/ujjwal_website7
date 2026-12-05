@@ -1603,6 +1603,14 @@ form.f .full { grid-column: 1 / -1; }
 .ai-guard-ic { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #6ee7b7; background: rgba(52,211,153,.15); border: 1px solid rgba(52,211,153,.35); }
 .ai-guard-ic .ico-svg { width: 11px; height: 11px; }
 @media (prefers-reduced-motion: reduce) { .ai-fancy::before, .ai-av, .ai-dot, .ai-typing i, .ai-qs .ai-q, .ai-fancy .chat .m, .ai-guard li { animation: none; opacity: 1; } }
+.co-card { position: relative; overflow: hidden; opacity: 0; animation: ai-q-in .5s cubic-bezier(.2,.8,.2,1) forwards; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.co-card:hover { transform: translateY(-3px); border-color: rgba(139,92,246,.55); box-shadow: 0 16px 34px -14px rgba(139,92,246,.5); }
+.co-ic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 10px; color: #c4b5fd; background: rgba(139,92,246,.16); border: 1px solid rgba(139,92,246,.35); transition: transform .2s ease; }
+.co-ic .ico-svg { width: 20px; height: 20px; }
+.co-card:hover .co-ic { transform: scale(1.08) rotate(-4deg); }
+.co-grid .co-card:nth-child(3n+2) .co-ic { color: #67e8f9; background: rgba(34,211,238,.15); border-color: rgba(34,211,238,.35); }
+.co-grid .co-card:nth-child(3n) .co-ic { color: #6ee7b7; background: rgba(52,211,153,.15); border-color: rgba(52,211,153,.35); }
+@media (prefers-reduced-motion: reduce) { .co-card { animation: none; opacity: 1; } .co-card:hover { transform: none; } .co-card:hover .co-ic { transform: none; } }
 .ai-jobs { display: flex; flex-direction: column; gap: 8px; margin-top: 9px; }
 .ai-job-card {
   display: block;
