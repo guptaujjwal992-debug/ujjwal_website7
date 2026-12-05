@@ -1626,7 +1626,7 @@ form.f .full { grid-column: 1 / -1; }
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 16px;
+  padding: 10px 0;
   border-radius: 99px;
   font-size: 13.5px;
   font-weight: 600;
@@ -1635,10 +1635,20 @@ form.f .full { grid-column: 1 / -1; }
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03)), rgba(10, 11, 32, 0.78);
   border: 1px solid var(--border-strong);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-  animation: fab-label-in 0.5s ease both;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: max-width 0.3s cubic-bezier(.4,0,.2,1), opacity 0.2s ease, padding 0.3s ease;
+}
+.fab-row:hover .fab-label, .fab-row:focus-within .fab-label {
+  max-width: 260px;
+  opacity: 1;
+  padding: 10px 16px;
+  pointer-events: auto;
 }
 .fab-label i { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.9); flex: none; }
-@keyframes fab-label-in { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fab-label { transition: none; } }
 .fab-circle {
   position: relative;
   flex: none;
@@ -1685,7 +1695,7 @@ form.f .full { grid-column: 1 / -1; }
   animation: mic-pulse 1.3s ease-out infinite;
 }
 [data-act="voiceintro"].speaking:not(.fab-voice) { color: #c4b5fd; border-color: rgba(129, 140, 248, 0.55); }
-@media (prefers-reduced-motion: reduce) { .fab-label { animation: none; } .fab-voice.speaking::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fab-voice.speaking::after { animation: none; } }
 
 /* Scroll progress bar */
 #scrollbar {
