@@ -1,0 +1,3 @@
+- Run `npm test` to test; it uses a throw-away database.
+- Make backups with `VACUUM INTO` as shown in the README, not by copying the database file.
+- Build the Docker image with `docker build -t employ .` as documented.

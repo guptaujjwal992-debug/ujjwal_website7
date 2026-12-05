@@ -340,12 +340,17 @@ function renderTileLayer(container, cls, cLat, cLng, z, W, H) {
       img.className = 'map-tile'; img.alt = ''; img.draggable = false;
       img.style.left = Math.round(tx * 256 - ox) + 'px';
       img.style.top = Math.round(ty * 256 - oy) + 'px';
-      // CARTO's anonymous basemaps.cartocdn.com tiles now require an API key and
-      // return a 200 OK "API KEY REQUIRED" watermark image instead of erroring,
-      // so an onerror fallback never triggers. OSM's standard tiles are free and
-      // keyless; .map-tile applies a CSS filter to match the dark theme. A single
-      // host (no a/b/c sharding) matches the CSP img-src allowlist in server.js.
-      img.src = 'https://tile.openstreetmap.org/' + z + '/' + wx + '/' + ty + '.png';
+      // CARTO's anonymous basemaps.cartocdn.com tiles now require an API key
+      // (200 OK "API KEY REQUIRED" watermark, no onerror). tile.openstreetmap.org
+      // is the OSM.org production server, which the OSM Tile Usage Policy forbids
+      // hotlinking from third-party apps at any real scale, and it starts serving
+      // a blocking "Access blocked" tile once flagged. Esri's World_Street_Map
+      // service is free, keyless, and its terms explicitly permit this kind of
+      // embedding; .map-tile applies a CSS filter to match the dark theme. A
+      // single host (no a/b/c sharding) matches the CSP img-src allowlist in
+      // server.js. For production, set GOOGLE_MAPS_API_KEY to use interactive
+      // Google Maps instead (see renderGoogleJsMap above).
+      img.src = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/' + z + '/' + ty + '/' + wx;
       img.onerror = function () { img.style.display = 'none'; };
       layer.appendChild(img);
     }
@@ -469,7 +474,7 @@ P.jobs.init = function () {
         };
         m.appendChild(sa);
       }
-      var attr = document.createElement('div'); attr.className = 'map-attr'; attr.textContent = '© OpenStreetMap · CARTO';
+      var attr = document.createElement('div'); attr.className = 'map-attr'; attr.textContent = '© Esri · Esri Community Maps Contributors';
       m.appendChild(attr);
     }
     if (!data.jobs.length) {
