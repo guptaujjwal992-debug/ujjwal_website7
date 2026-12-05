@@ -1598,7 +1598,11 @@ form.f .full { grid-column: 1 / -1; }
 .ai-typing span { margin-left: 6px; }
 @keyframes ai-bounce { 0%,60%,100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
 .ai-fancy .aif input:focus { box-shadow: 0 0 0 3px rgba(139,92,246,.25); border-color: rgba(139,92,246,.7); }
-@media (prefers-reduced-motion: reduce) { .ai-fancy::before, .ai-av, .ai-dot, .ai-typing i, .ai-qs .ai-q, .ai-fancy .chat .m { animation: none; opacity: 1; } }
+.ai-guard { list-style: none; margin: 0; padding: 0; }
+.ai-guard li { display: flex; align-items: center; gap: 10px; padding: 7px 0; opacity: 0; animation: ai-q-in .5s cubic-bezier(.2,.8,.2,1) forwards; }
+.ai-guard-ic { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #6ee7b7; background: rgba(52,211,153,.15); border: 1px solid rgba(52,211,153,.35); }
+.ai-guard-ic .ico-svg { width: 11px; height: 11px; }
+@media (prefers-reduced-motion: reduce) { .ai-fancy::before, .ai-av, .ai-dot, .ai-typing i, .ai-qs .ai-q, .ai-fancy .chat .m, .ai-guard li { animation: none; opacity: 1; } }
 .ai-jobs { display: flex; flex-direction: column; gap: 8px; margin-top: 9px; }
 .ai-job-card {
   display: block;
