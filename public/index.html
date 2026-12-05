@@ -454,6 +454,22 @@ a.gl.c:hover, .jc:hover {
   transform: translateY(-3px);
   box-shadow: 0 24px 48px -18px rgba(4, 4, 24, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
+.gl.c::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.4px;
+  background: conic-gradient(from var(--card-a, 0deg), rgba(139, 92, 246, 0), rgba(139, 92, 246, 0.95), rgba(34, 211, 238, 0.95), rgba(52, 211, 153, 0.95), rgba(139, 92, 246, 0));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.gl.c:hover::after, .gl.c:focus-within::after, .gl.c.touch-glow::after { opacity: 1; animation: card-border-spin 2.2s linear infinite; }
+@keyframes card-border-spin { to { --card-a: 360deg; } }
 .gl.c.touch-glow { animation: card-touch-glow 900ms ease; }
 @keyframes card-touch-glow {
   0% { border-color: rgba(52, 211, 153, 0.75); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55), 0 0 18px rgba(52, 211, 153, 0.4); }
@@ -462,6 +478,7 @@ a.gl.c:hover, .jc:hover {
 }
 @media (prefers-reduced-motion: reduce) {
   .gl.c.touch-glow { animation: none; border-color: rgba(52, 211, 153, 0.6); }
+  .gl.c:hover::after, .gl.c:focus-within::after, .gl.c.touch-glow::after { animation: none; opacity: 0.85; }
 }
 .gb {
   background:
