@@ -51,7 +51,15 @@ var T=[['check','Verified Employers Only','c1'],['map','Live Street Map & Radius
 return T.map(function(t){return '<span><span class="trust-ic '+t[2]+'">'+ICON(t[0])+'</span>'+t[1]+'</span>'});
 }
 var ST={Submitted:"i","Under Review":"w",Shortlisted:"ok",Interview:"ok",Selected:"ok",Rejected:"e",Withdrawn:"",Published:"ok",Draft:"",Pending:"w",Paused:"w",Closed:"",Verified:"ok",Unverified:"",Active:"ok",Suspended:"e",Open:"w",Resolved:"ok"};
-function toast(m){var t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){t.hidden=true},3200)}
+var SFX_ACTX=null;
+function sfxCtx(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;SFX_ACTX=SFX_ACTX||new AC();if(SFX_ACTX.state==="suspended")SFX_ACTX.resume();return SFX_ACTX}catch(e){return null}}
+function sfxTone(notes){var ctx=sfxCtx();if(!ctx)return;var now=ctx.currentTime;notes.forEach(function(n){var osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=n[3]||"sine";osc.frequency.value=n[0];gain.gain.setValueAtTime(.0001,now+n[1]);gain.gain.exponentialRampToValueAtTime(n[4]||.2,now+n[1]+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+n[1]+n[2]);osc.connect(gain);gain.connect(ctx.destination);osc.start(now+n[1]);osc.stop(now+n[1]+n[2]+.03)})}
+function sfxOk(){sfxTone([[740,0,.07],[988,.06,.1]])}
+function sfxErr(){sfxTone([[220,0,.16,"triangle",.16]])}
+function sfxPop(){sfxTone([[880,0,.09],[1320,.07,.12]])}
+function sfxChime(){sfxTone([[660,0,.08],[880,.07,.08],[1175,.14,.16]])}
+function sfxClick(){sfxTone([[1040,0,.045,"sine",.09]])}
+function toast(m,kind){var t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){t.hidden=true},3200);if(kind==="err")sfxErr();else if(kind!=="silent")sfxOk()}
 function demo(m){toast("Demo only: "+(m||"nothing was saved or sent")+".")}
 function cf(el,m){if(el.dataset.c){demo(m);el.dataset.c="";el.textContent=el.dataset.o}else{el.dataset.o=el.textContent;el.dataset.c=1;el.textContent="Confirm?"}}
 function B(s){return '<span class="bd '+(ST[s]||"")+'">'+s+'</span>'}

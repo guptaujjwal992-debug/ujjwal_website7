@@ -102,7 +102,7 @@ document.addEventListener('submit', function (e) {
   var fn = FORMS[f.getAttribute('data-form')]; if (!fn) return;
   var data = {}; new FormData(f, e.submitter || undefined).forEach(function (v, k) { data[k] = v; });
   var bs = f.querySelectorAll('button'); [].forEach.call(bs, function (b) { b.disabled = true; });
-  Promise.resolve().then(function () { return fn(data, f); }).catch(function (er) { toast(er.message); }).then(function () { [].forEach.call(bs, function (b) { b.disabled = false; }); });
+  Promise.resolve().then(function () { return fn(data, f); }).catch(function (er) { toast(er.message, 'err'); }).then(function () { [].forEach.call(bs, function (b) { b.disabled = false; }); });
 }, true);
 
 /* ---------- actions ---------- */
@@ -115,15 +115,15 @@ document.addEventListener('click', function (e) {
     el.dataset.armed = '1'; el.dataset.label = el.textContent; el.textContent = 'Confirm?';
     setTimeout(function () { if (el.dataset.armed) { delete el.dataset.armed; el.textContent = el.dataset.label; } }, 4000); return;
   }
-  Promise.resolve().then(function () { return fn(el); }).catch(function (er) { toast(er.message); });
+  Promise.resolve().then(function () { return fn(el); }).catch(function (er) { toast(er.message, 'err'); });
 });
 document.addEventListener('change', function (e) {
   var el = e.target;
-  if (el.matches && el.matches('select[data-status]')) api('PATCH', '/api/employer/applications/' + el.getAttribute('data-id'), { status: el.value }).then(function () { toast('Status updated and the applicant was notified.'); }).catch(function (er) { toast(er.message); render(); });
-  else if (el.matches && el.matches('input[data-auto]')) api('PUT', '/api/automations', { key: el.getAttribute('data-auto'), enabled: el.checked }).then(function () { toast('Automation setting saved.'); }).catch(function (er) { el.checked = !el.checked; toast(er.message); });
+  if (el.matches && el.matches('select[data-status]')) api('PATCH', '/api/employer/applications/' + el.getAttribute('data-id'), { status: el.value }).then(function () { toast('Status updated and the applicant was notified.'); }).catch(function (er) { toast(er.message, 'err'); render(); });
+  else if (el.matches && el.matches('input[data-auto]')) api('PUT', '/api/automations', { key: el.getAttribute('data-auto'), enabled: el.checked }).then(function () { toast('Automation setting saved.'); }).catch(function (er) { el.checked = !el.checked; toast(er.message, 'err'); });
   else if (el.matches && el.matches('input[data-resume]') && el.files[0]) {
     var file = el.files[0]; if (file.size > 2 * 1024 * 1024) { toast('Resume must be 2 MB or smaller.'); el.value = ''; return; }
-    readB64(file).then(function (b) { return api('POST', '/api/seeker/resume', { name: file.name, data: b }); }).then(function () { toast('Resume uploaded.'); render(); }).catch(function (er) { toast(er.message); });
+    readB64(file).then(function (b) { return api('POST', '/api/seeker/resume', { name: file.name, data: b }); }).then(function () { toast('Resume uploaded.'); render(); }).catch(function (er) { toast(er.message, 'err'); });
   }
 });
 function act(name, fn) { ACT[name] = fn; }
@@ -239,6 +239,7 @@ function renderRolePane(r) {
 act('rolepick', function (el) {
   var r = el.getAttribute('data-v'), pane = $('role-pane');
   if (!ROLE_SPOTLIGHT[r] || !pane) return;
+  if (!el.classList.contains('pri')) sfxClick();
   [].forEach.call(document.querySelectorAll('.role-tabs button'), function (b) { b.classList.toggle('pri', b === el); });
   positionRoleThumb(el);
   if (RM) { renderRolePane(r); return; }
@@ -434,7 +435,7 @@ P.jobs.init = function () {
         });
         gmPins.push(mk);
       });
-    }).catch(function (e) { toast(e.message); });
+    }).catch(function (e) { toast(e.message, 'err'); });
   }
   function draw() {
     var m = $('map'); if (!m) return;
@@ -549,7 +550,7 @@ P.jobs.init = function () {
       var where = ($('loc').value || '').trim();
       if ($('cn')) $('cn').textContent = (where ? 'Searching "' + where + '" (radius ignored). ' : '') + (LOC ? 'Centred on your location.' : 'Centred on the default area (Bettiah).');
       draw();
-    }).catch(function (e) { toast(e.message); });
+    }).catch(function (e) { toast(e.message, 'err'); });
   }
   P.jobs.reload = function () { load(false); };
   P.jobs.redraw = draw;
@@ -609,7 +610,7 @@ FORMS.login = function (d, f) {
   return api('POST', '/api/auth/login', d).then(function (r) { setSession(r); toast('Welcome back, ' + r.user.name + '.'); location.hash = DASH[r.user.role].slice(1); }).catch(function (e) {
     if (e.data && e.data.mfaRequired && !f.querySelector('[name=code]')) { // password was right: ask for the authenticator code
       f.querySelector('div.full').insertAdjacentHTML('beforebegin', '<div><label>Authenticator code</label><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"></div>');
-      f.querySelector('[name=code]').focus(); toast(e.message); return;
+      f.querySelector('[name=code]').focus(); toast(e.message, 'err'); return;
     }
     throw e;
   });
@@ -647,8 +648,9 @@ function sendAiChat(qs, logId, inpId) {
   return api('POST', '/api/ai/chat', { message: qs, lat: LOC && LOC.lat, lng: LOC && LOC.lng }).then(function (d) {
     r.innerHTML = renderAiReply(d);
     c.scrollTop = c.scrollHeight;
+    sfxChime();
     if (VOICE.on) speak(d.reply);
-  }).catch(function (e) { r.textContent = e.message; c.scrollTop = c.scrollHeight; });
+  }).catch(function (e) { r.textContent = e.message; c.scrollTop = c.scrollHeight; sfxErr(); });
 }
 FORMS['home-chat'] = function (d) { return sendAiChat(d.q, 'home-ac', 'home-aq'); };
 FORMS['float-chat'] = function (d) { return sendAiChat(d.q, 'float-ac', 'float-aq'); };
@@ -800,24 +802,8 @@ function hideUnsupportedVoiceUi() {
 hideUnsupportedVoiceUi();
 
 var NB_ITEMS = [], NB_IDX = 0, NB_UNREAD = 0, NB_HIDDEN = false, NB_TIMER = null, NB_PROG_PLAYED = false;
-var NB_LAST_UNREAD = -1, NB_POLL = null, NB_ACTX = null;
-function playNotifSound() {
-  try {
-    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    NB_ACTX = NB_ACTX || new AC();
-    if (NB_ACTX.state === 'suspended') NB_ACTX.resume();
-    var ctx = NB_ACTX, now = ctx.currentTime;
-    [[880, 0, 0.09], [1320, 0.07, 0.12]].forEach(function (f) {
-      var osc = ctx.createOscillator(), gain = ctx.createGain();
-      osc.type = 'sine'; osc.frequency.value = f[0];
-      gain.gain.setValueAtTime(0.0001, now + f[1]);
-      gain.gain.exponentialRampToValueAtTime(0.22, now + f[1] + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + f[1] + f[2]);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(now + f[1]); osc.stop(now + f[1] + f[2] + 0.03);
-    });
-  } catch (e) {}
-}
+var NB_LAST_UNREAD = -1, NB_POLL = null;
+function playNotifSound() { sfxPop(); }
 function startNotifPoll() {
   if (NB_POLL) return;
   NB_POLL = setInterval(function () { if (A.user) refreshNotifications(); }, 25000);
@@ -1068,7 +1054,7 @@ function logoBlock(c) {
 document.addEventListener('change', function (e) {
   var el = e.target; if (!(el.matches && el.matches('input[data-logo]') && el.files[0])) return;
   var file = el.files[0]; if (file.size > 300 * 1024) { toast('Logo must be 300 KB or smaller.'); el.value = ''; return; }
-  readB64(file).then(function (b) { return api('PUT', '/api/employer/logo', { data: b }); }).then(function () { toast('Logo saved.'); render(); }).catch(function (er) { toast(er.message); });
+  readB64(file).then(function (b) { return api('PUT', '/api/employer/logo', { data: b }); }).then(function () { toast('Logo saved.'); render(); }).catch(function (er) { toast(er.message, 'err'); });
 });
 act('dellogo', function () { return api('DELETE', '/api/employer/logo').then(ok('Logo removed.')); });
 FORMS.company = function (d) { return api('PUT', '/api/employer/company', d).then(function () { toast('Company saved.'); }); };
@@ -1300,6 +1286,7 @@ function hideOnboard() {
   try { localStorage.setItem('employ_onboarded', '1'); } catch (e) {}
 }
 act('onboardpick', function (el) {
+  sfxClick();
   ONBOARD_PICK = el.getAttribute('data-v');
   [].forEach.call(document.querySelectorAll('.onboard-card-item'), function (b) { b.classList.toggle('sel', b === el); });
   var cta = document.querySelector('.onboard-cta');
