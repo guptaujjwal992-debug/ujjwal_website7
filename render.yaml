@@ -1,3 +1,6 @@
+# Render Blueprint. A persistent disk requires a paid instance type (starter or above).
+# On the free instance type the filesystem is wiped on every deploy/restart, so the SQLite
+# database (users, jobs, resumes) would be lost: use it only for a throw-away demo.
 services:
   - type: web
     name: employ
