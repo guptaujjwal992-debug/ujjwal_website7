@@ -35,7 +35,7 @@ async function download(url, fallback) {
   a.href = URL.createObjectURL(b); a.download = m ? m[1] : fallback; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
 }
 function readB64(file) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1]); }; r.onerror = function () { no(new Error('Could not read the file')); }; r.readAsDataURL(file); }); }
-function setSession(r) { resetState(); A.tok = r.token; A.user = r.user; save(); updateAuth(); }
+function setSession(r) { resetState(); A.tok = r.token; A.user = r.user; save(); updateAuth(); startNotifPoll(); }
 function updateAuth() {
   var el = $('auth'); if (!el) return;
   el.innerHTML = A.user ? '<a class="btn sm" href="' + DASH[A.user.role] + '">Dashboard</a> <button class="btn sm pri" data-act="logout">Log out</button>' : '<a class="btn sm" href="#login">Log in</a> <a class="btn sm pri" href="#register">Register</a>';
@@ -129,7 +129,7 @@ document.addEventListener('change', function (e) {
 function act(name, fn) { ACT[name] = fn; }
 function ok(msg) { return function () { if (msg) toast(msg); render(); }; }
 function id(el) { return el.getAttribute('data-id'); }
-act('logout', function () { A.tok = null; A.user = null; resetState(); save(); updateAuth(); if (window.refreshNotifications) refreshNotifications(); toast('You have been logged out.'); if (location.hash === '#home' || !location.hash) render(); else location.hash = 'home'; });
+act('logout', function () { A.tok = null; A.user = null; resetState(); save(); updateAuth(); stopNotifPoll(); if (window.refreshNotifications) refreshNotifications(); toast('You have been logged out.'); if (location.hash === '#home' || !location.hash) render(); else location.hash = 'home'; });
 act('bell', function () { if (!A.user) return; location.hash = A.user.role + '-notifications'; });
 act('navbell', function () {
   var pop = $('notif-pop'), bell = $('nav-bell'); if (!pop) return;
@@ -800,6 +800,29 @@ function hideUnsupportedVoiceUi() {
 hideUnsupportedVoiceUi();
 
 var NB_ITEMS = [], NB_IDX = 0, NB_UNREAD = 0, NB_HIDDEN = false, NB_TIMER = null, NB_PROG_PLAYED = false;
+var NB_LAST_UNREAD = -1, NB_POLL = null, NB_ACTX = null;
+function playNotifSound() {
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    NB_ACTX = NB_ACTX || new AC();
+    if (NB_ACTX.state === 'suspended') NB_ACTX.resume();
+    var ctx = NB_ACTX, now = ctx.currentTime;
+    [[880, 0, 0.09], [1320, 0.07, 0.12]].forEach(function (f) {
+      var osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.value = f[0];
+      gain.gain.setValueAtTime(0.0001, now + f[1]);
+      gain.gain.exponentialRampToValueAtTime(0.22, now + f[1] + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + f[1] + f[2]);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now + f[1]); osc.stop(now + f[1] + f[2] + 0.03);
+    });
+  } catch (e) {}
+}
+function startNotifPoll() {
+  if (NB_POLL) return;
+  NB_POLL = setInterval(function () { if (A.user) refreshNotifications(); }, 25000);
+}
+function stopNotifPoll() { if (NB_POLL) { clearInterval(NB_POLL); NB_POLL = null; } NB_LAST_UNREAD = -1; }
 function nbTagClass(t) {
   t = (t || '').toUpperCase();
   if (t.indexOf('VERIFIED') > -1) return 'nt-verified';
@@ -869,6 +892,8 @@ window.refreshNotifications = function () {
   if (A.user) {
     return api('GET', '/api/notifications').then(function (d) {
       NB_UNREAD = d.unread || 0;
+      if (NB_LAST_UNREAD > -1 && NB_UNREAD > NB_LAST_UNREAD) playNotifSound();
+      NB_LAST_UNREAD = NB_UNREAD;
       NB_ITEMS = (d.notifications || []).map(function (n) {
         return {
           tag: n.isRead ? 'ALERT' : 'NEW (' + NB_UNREAD + ')',
@@ -1404,5 +1429,6 @@ window.afterRender = function (h) {
   await loadCategories();
   if (A.tok) { try { A.user = (await api('GET', '/api/me')).user; save(); } catch (e) {} }
   updateAuth(); render();
+  if (A.user) startNotifPoll();
 })();
 })();
