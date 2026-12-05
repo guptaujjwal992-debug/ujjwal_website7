@@ -1862,7 +1862,7 @@ footer a:hover { color: #fff; }
 .fc h5 { margin: 0 0 10px; color: #fff; font-size: 13px; }
 .fc a { display: block; margin: 0 0 7px; }
 .fc p { max-width: 280px; margin: 8px 0 0; }
-.fb { padding: 14px 0; border-top: 1px solid var(--border); }
+.fb { padding: 14px 0 calc(14px + 64px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--border); }
 .fb a { margin-left: 12px; }
 
 #app > * { animation: rise 0.35s ease both; }
