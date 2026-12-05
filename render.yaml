@@ -1,21 +1,18 @@
-# Render Blueprint. A persistent disk requires a paid instance type (starter or above).
-# On the free instance type the filesystem is wiped on every deploy/restart, so the SQLite
-# database (users, jobs, resumes) would be lost: use it only for a throw-away demo.
+# FREE DEMO Blueprint: no persistent disk, so the SQLite database resets on every restart/redeploy
+# and the service sleeps after ~15 min idle. For real data use render.paid.yaml (rename it to render.yaml).
 services:
   - type: web
     name: employ
     runtime: docker
-    plan: starter
+    plan: free
     healthCheckPath: /api/health
-    disk:
-      name: employ-data
-      mountPath: /data
-      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
       - key: DATA_DIR
         value: /data
+      - key: SEED_DEMO
+        value: "1"
       - key: TRUST_PROXY
         value: "1"
       - key: JWT_SECRET

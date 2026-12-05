@@ -25,7 +25,7 @@ Push the repo to GitHub first (`git push origin main`); both hosts deploy from i
 
 1. Render dashboard → **New → Blueprint** → pick the GitHub repo. It reads `render.yaml` (Docker, 1 GB disk at `/data`, health check `/api/health`, `JWT_SECRET` auto-generated).
 2. Fill the prompted values (`APP_URL`, optional keys).
-3. The disk needs the **Starter** instance type (paid). The free type works for a demo only, because data is lost on restart.
+3. `render.yaml` is the free demo (no disk, data resets on restart, seeded with demo jobs). For real data, rename `render.paid.yaml` to `render.yaml` (Starter plan + 1 GB disk).
 
 ## Railway
 
