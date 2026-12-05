@@ -38,7 +38,7 @@ function readB64(file) { return new Promise(function (ok, no) { var r = new File
 function setSession(r) { resetState(); A.tok = r.token; A.user = r.user; save(); updateAuth(); startNotifPoll(); }
 function updateAuth() {
   var el = $('auth'); if (!el) return;
-  el.innerHTML = A.user ? '<a class="btn sm" href="' + DASH[A.user.role] + '">Dashboard</a> <button class="btn sm pri" data-act="logout">Log out</button>' : '<a class="btn sm" href="#login">Log in</a> <a class="btn sm pri" href="#register">Register</a>';
+  el.innerHTML = A.user ? '<a class="btn sm" href="' + DASH[A.user.role] + '">Dashboard</a> <button class="btn sm pri" data-act="logout">Log out</button>' : '<a class="btn sm" href="#login" data-i18n="navLogin">' + tt('navLogin') + '</a> <a class="btn sm pri" href="#register" data-i18n="navRegister">' + tt('navRegister') + '</a>';
 }
 function locQS(first) { return LOC ? (first ? '?' : '&') + 'lat=' + LOC.lat + '&lng=' + LOC.lng : ''; }
 
@@ -82,7 +82,7 @@ function BARS(d, title) {
 }
 function btn(label, act, id, cls, extra) { return '<button class="btn sm ' + (cls || '') + '" data-act="' + act + '" data-id="' + esc(id) + '"' + (extra || '') + '>' + label + '</button>'; }
 function JC2(j, extra) {
-  return '<div class="gl c jc">' + AV(j.company || 'Sample X') + '<div style="min-width:0"><h3><a href="#job-' + j.id + '">' + esc(j.title) + '</a></h3><p>' + esc(j.company) + (j.distanceKm != null ? ' · ' + j.distanceKm + ' km' : '') + '</p><p class="sal">' + esc(j.salary) + '</p><p style="margin-top:8px"><span class="bd">' + esc(j.industry || '') + '</span> <span class="bd">' + esc(j.type || '') + '</span> ' + (j.match != null ? '<span class="bd ok">Match ' + j.match + '/100</span> ' : '') + (extra || '') + '</p></div></div>';
+  return '<div class="gl c jc">' + AV(j.company || 'Sample X') + '<div style="min-width:0"><h3><a href="#job-' + j.id + '">' + esc(j.title) + '</a></h3><p>' + esc(j.company) + (j.distanceKm != null ? ' · ' + j.distanceKm + ' km' : '') + '</p><p class="sal">' + esc(j.salary) + '</p><p style="margin-top:8px"><span class="bd">' + esc(catName(j.industry || '')) + '</span> <span class="bd">' + esc(TL(j.type || '')) + '</span> ' + (j.match != null ? '<span class="bd ok">' + TL('Match') + ' ' + j.match + '/100</span> ' : '') + (extra || '') + '</p></div></div>';
 }
 var FORMS = {};
 function FM(id, fields, vals, btns) {
@@ -178,14 +178,14 @@ function geo(cb, opts) {
   }, function (err) {
     GEO_STATE = err && err.code === 1 ? 'denied' : 'error';
     if (P.jobs.updateBar) P.jobs.updateBar();
-    if (!opts.silent) toast(GEO_STATE === 'denied' ? 'Location access was blocked. Allow it in your browser or search by city.' : 'Could not determine your location. Using the default area.');
+    if (!opts.silent) toast(TL(GEO_STATE === 'denied' ? 'Location access was blocked. Allow it in your browser or search by city.' : 'Could not determine your location. Using the default area.'));
   }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
 }
-act('geo', function () { geo(function () { toast('Map centred on your current location.'); if (P.jobs.reload) P.jobs.reload(); }); });
-act('clearloc', function () { LOC = null; try { SS.removeItem('employ_loc'); } catch (e) {} toast('Switched to default area.'); if (P.jobs.reload) P.jobs.reload(); });
+act('geo', function () { geo(function () { toast(TL('Map centred on your current location.')); if (P.jobs.reload) P.jobs.reload(); }); });
+act('clearloc', function () { LOC = null; try { SS.removeItem('employ_loc'); } catch (e) {} toast(TL('Switched to default area.')); if (P.jobs.reload) P.jobs.reload(); });
 act('nearme', function () {
   if (LOC) { location.hash = 'jobs'; return; }
-  geo(function () { toast('Centred on your current location.'); location.hash = 'jobs'; });
+  geo(function () { toast(TL('Centred on your current location.')); location.hash = 'jobs'; });
 });
 act('quicksearch', function (el) {
   SEARCH = { q: el.getAttribute('data-q') || '', location: '', industry: '' };
@@ -234,7 +234,7 @@ function renderRolePane(r) {
   var d = ROLE_SPOTLIGHT[r], pane = $('role-pane');
   if (!d || !pane) return;
   pane.setAttribute('data-role', r);
-  pane.innerHTML = '<div class="role-pane-main"><div class="role-pane-ic" aria-hidden="true">' + d.icon + '</div><div><span class="tag">' + d.tag + '</span><h3>' + d.title + '</h3><p class="mu">' + d.desc + '</p><div class="chips" style="margin-top:10px">' + d.chips.map(function (c) { return '<span class="bd">' + c + '</span>'; }).join('') + '</div></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn pri" href="' + d.cta1[0] + '">' + d.cta1[1] + '</a><a class="btn" href="' + d.cta2[0] + '">' + d.cta2[1] + '</a></div>';
+  pane.innerHTML = '<div class="role-pane-main"><div class="role-pane-ic" aria-hidden="true">' + d.icon + '</div><div><span class="tag">' + TL(d.tag) + '</span><h3>' + TL(d.title) + '</h3><p class="mu">' + TL(d.desc) + '</p><div class="chips" style="margin-top:10px">' + d.chips.map(function (c) { return '<span class="bd">' + TL(c) + '</span>'; }).join('') + '</div></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn pri" href="' + d.cta1[0] + '">' + TL(d.cta1[1]) + '</a><a class="btn" href="' + d.cta2[0] + '">' + TL(d.cta2[1]) + '</a></div>';
 }
 act('rolepick', function (el) {
   var r = el.getAttribute('data-v'), pane = $('role-pane');
@@ -284,14 +284,14 @@ document.addEventListener('click', function (e) {
   var h3 = a.querySelector('h3');
   if (h3) SEARCH = { q: '', location: '', industry: h3.textContent.trim() };
 });
-var FILTERS = '<label class="mu" style="margin-top:10px">Keyword</label><input id="kw" placeholder="Title, skill or company" maxlength="60">' +
-  '<label class="mu" style="margin-top:10px">City or area</label><input id="loc" placeholder="Anywhere near me" maxlength="80">' +
-  '<label class="mu" style="margin-top:10px">Work mode</label><select id="mod"><option value="">Any</option><option>On-site</option><option>Hybrid</option><option>Remote</option></select>' +
-  '<label class="mu" style="margin-top:10px">Minimum salary (₹ / month)</label><input id="msal" type="number" min="0" step="1000" placeholder="e.g. 15000">' +
-  '<label class="mu" style="margin-top:10px">Posted</label><select id="pst"><option value="">Any time</option><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select>' +
-  '<label class="mu" style="margin-top:10px">Sort by</label><select id="srt"><option value="distance">Nearest</option><option value="newest">Newest</option><option value="salary">Highest salary</option><option value="match">Best match</option></select>' +
-  '<label class="mu" style="margin-top:10px;display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="allloc"> Show all areas</label>' +
-  '<button class="btn sm" id="geo" data-act="geo" style="margin:10px 0 4px">' + ICON('map') + ' Enable my location</button><p class="mu" id="cn" style="font-size:12px"></p>';
+function FILTERS_HTML() { return '<label class="mu" style="margin-top:10px">'+TL('Keyword')+'</label><input id="kw" placeholder="'+TL('Title, skill or company')+'" maxlength="60">' +
+  '<label class="mu" style="margin-top:10px">'+TL('City or area')+'</label><input id="loc" placeholder="'+TL('Anywhere near me')+'" maxlength="80">' +
+  '<label class="mu" style="margin-top:10px">'+TL('Work mode')+'</label><select id="mod"><option value="">'+TL('Any')+'</option>'+['On-site','Hybrid','Remote'].map(function(o){return '<option value="'+o+'">'+TL(o)+'</option>'}).join('')+'</select>' +
+  '<label class="mu" style="margin-top:10px">'+TL('Minimum salary (₹ / month)')+'</label><input id="msal" type="number" min="0" step="1000" placeholder="'+TL('e.g. 15000')+'">' +
+  '<label class="mu" style="margin-top:10px">'+TL('Posted')+'</label><select id="pst"><option value="">'+TL('Any time')+'</option><option value="1">'+TL('Last 24 hours')+'</option><option value="7">'+TL('Last 7 days')+'</option><option value="30">'+TL('Last 30 days')+'</option></select>' +
+  '<label class="mu" style="margin-top:10px">'+TL('Sort by')+'</label><select id="srt"><option value="distance">'+TL('Nearest')+'</option><option value="newest">'+TL('Newest')+'</option><option value="salary">'+TL('Highest salary')+'</option><option value="match">'+TL('Best match')+'</option></select>' +
+  '<label class="mu" style="margin-top:10px;display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="allloc"> '+TL('Show all areas')+'</label>' +
+  '<button class="btn sm" id="geo" data-act="geo" style="margin:10px 0 4px">' + ICON('map') + ' '+TL('Enable my location')+'</button><p class="mu" id="cn" style="font-size:12px"></p>'; }
 var GM_PROMISE = null, GM_DARK = [
   { elementType: 'geometry', stylers: [{ color: '#0f172a' }] },
   { elementType: 'labels.text.stroke', stylers: [{ color: '#0f172a' }] },
@@ -375,8 +375,8 @@ P.jobs.init = function () {
   if (disc && !$('locbar')) disc.insertAdjacentHTML('beforebegin', '<div class="gl loc-bar" id="locbar"></div>');
   if (fp && !$('geo')) {
     var note = fp.querySelector('p.mu');
-    if (note) note.insertAdjacentHTML('beforebegin', FILTERS);
-    else fp.insertAdjacentHTML('beforeend', FILTERS);
+    if (note) note.insertAdjacentHTML('beforebegin', FILTERS_HTML());
+    else fp.insertAdjacentHTML('beforeend', FILTERS_HTML());
   }
   if ($('kw')) { $('kw').value = SEARCH.q; $('loc').value = SEARCH.location; }
   if ($('ind') && SEARCH.industry) { $('ind').value = SEARCH.industry; }
@@ -389,17 +389,17 @@ P.jobs.init = function () {
     var j = data.jobs.filter(function (x) { return x.id === sel; })[0];
     var c = (j && j.lat != null && j.lng != null) ? { lat: j.lat, lng: j.lng } : (viewCenter || currentCenter());
     var gmHref = 'https://www.google.com/maps/search/?api=1&query=' + c.lat + ',' + c.lng;
-    var msg = LOC ? '<i class="loc-dot ok"></i><b>Your current location is active</b>' + (locLabel ? ' · ' + esc(locLabel) : '') + ' <span class="mu">(' + LOC.lat + ', ' + LOC.lng + ')</span>'
-      : GEO_STATE === 'denied' ? '<i class="loc-dot warn"></i><b>Location access is blocked</b> — allow location in your browser bar or search by city.'
-      : '<i class="loc-dot"></i><b>Enable your current location</b> to center the map on jobs near you.';
-    var locBtns = LOC ? '<button class="btn sm" data-act="geo">↻ Update location</button><button class="btn sm" data-act="clearloc">Use demo area</button>'
-      : '<button class="btn pri sm" data-act="geo">Enable current location</button>';
+    var msg = LOC ? '<i class="loc-dot ok"></i><b>'+TL('Your current location is active')+'</b>' + (locLabel ? ' · ' + esc(locLabel) : '') + ' <span class="mu">(' + LOC.lat + ', ' + LOC.lng + ')</span>'
+      : GEO_STATE === 'denied' ? '<i class="loc-dot warn"></i><b>'+TL('Location access is blocked')+'</b> — '+TL('allow location in your browser bar or search by city.')+''
+      : '<i class="loc-dot"></i><b>'+TL('Enable your current location')+'</b> '+TL('to center the map on jobs near you.')+'';
+    var locBtns = LOC ? '<button class="btn sm" data-act="geo">'+TL('↻ Update location')+'</button><button class="btn sm" data-act="clearloc">'+TL('Use demo area')+'</button>'
+      : '<button class="btn pri sm" data-act="geo">'+TL('Enable current location')+'</button>';
     // Without a Google Maps API key there is only one real map view: the interactive
     // OSM-tile map with live job pins. The old keyless "maps.google.com/...&output=embed"
     // fallback never plotted job data (just a bare map) and now also returns a blank
     // frame, so it is no longer offered as a dead-end second tab.
     var modeBtns = '';
-    bar.innerHTML = '<p>' + msg + '</p><div class="loc-acts">' + locBtns + modeBtns + '<a class="btn sm" href="' + gmHref + '" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>';
+    bar.innerHTML = '<p>' + msg + '</p><div class="loc-acts">' + locBtns + modeBtns + '<a class="btn sm" href="' + gmHref + '" target="_blank" rel="noopener">'+TL('Open in Google Maps ↗')+'</a></div>';
   }
   function renderGoogleJsMap(m, rd) {
     var c = currentCenter();
@@ -466,7 +466,7 @@ P.jobs.init = function () {
       $('zm-me').onclick = function (e) { e.stopPropagation(); pannedAway = false; viewCenter = { lat: sc.lat, lng: sc.lng }; viewZoom = zoomForRadius(rd); draw(); };
       if (pannedAway) {
         var sa = document.createElement('button'); sa.className = 'btn pri sm map-search-area'; sa.type = 'button';
-        sa.textContent = 'Search this area';
+        sa.textContent = TL('Search this area');
         sa.onclick = function (e) {
           e.stopPropagation();
           LOC = { lat: +viewCenter.lat.toFixed(5), lng: +viewCenter.lng.toFixed(5) };
@@ -479,8 +479,8 @@ P.jobs.init = function () {
       m.appendChild(attr);
     }
     if (!data.jobs.length) {
-      $('jl').innerHTML = '<p class="mu">No vacancies match within ' + rd + ' km.</p>' +
-        ($('allloc') && !$('allloc').checked ? '<button class="btn pri sm" data-act="showall" style="margin-top:8px">Show all jobs (sorted by distance)</button>' : '');
+      $('jl').innerHTML = '<p class="mu">' + TL('No vacancies match within {n} km.').replace('{n}', rd) + '</p>' +
+        ($('allloc') && !$('allloc').checked ? '<button class="btn pri sm" data-act="showall" style="margin-top:8px">'+TL('Show all jobs (sorted by distance)')+'</button>' : '');
     } else {
       $('jl').innerHTML = '';
     }
@@ -495,7 +495,7 @@ P.jobs.init = function () {
         p.onclick = function (e) { e.stopPropagation(); sel = j.id; draw(); }; m.appendChild(p);
       }
       var b = document.createElement('button'); b.className = 'jb' + (sel === j.id ? ' on' : '');
-      b.innerHTML = '<b>' + esc(j.title) + '</b><br><small>' + esc(j.company) + ' · ' + j.distanceKm + ' km</small><br>' + (j.companyVerified ? '<span class="bd ok">Verified employer</span> ' : '<span class="bd">Unverified employer</span> ') + (j.match != null ? '<span class="bd i">Match ' + j.match + '/100</span>' : '');
+      b.innerHTML = '<b>' + esc(j.title) + '</b><br><small>' + esc(j.company) + ' · ' + j.distanceKm + ' km</small><br>' + (j.companyVerified ? '<span class="bd ok">'+TL('Verified employer')+'</span> ' : '<span class="bd">'+TL('Unverified employer')+'</span> ') + (j.match != null ? '<span class="bd i">' + TL('Match') + ' ' + j.match + '/100</span>' : '');
       b.onclick = function () {
         sel = j.id;
         if (j.lat != null && j.lng != null && !CFG.googleMapsKey) { viewCenter = { lat: j.lat, lng: j.lng }; pannedAway = false; }
@@ -503,10 +503,10 @@ P.jobs.init = function () {
       };
       $('jl').appendChild(b);
     });
-    if (data.jobs.length < data.total) $('jl').insertAdjacentHTML('beforeend', '<button class="btn sm" id="more" style="margin:4px 0 8px">Show more (' + data.jobs.length + ' of ' + data.total + ')</button>');
+    if (data.jobs.length < data.total) $('jl').insertAdjacentHTML('beforeend', '<button class="btn sm" id="more" style="margin:4px 0 8px">' + TL('Show more ({a} of {b})').replace('{a}', data.jobs.length).replace('{b}', data.total) + '</button>');
     if ($('more')) $('more').onclick = function () { page++; load(true); };
     var j = data.jobs.filter(function (x) { return x.id === sel; })[0];
-    $('jd').innerHTML = j ? '<div class="c gl" style="margin-top:8px"><b>' + esc(j.title) + '</b><p>' + esc(j.salary) + '</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><a class="btn pri sm" href="#job-' + j.id + '">View details</a>' + (j.lat != null && j.lng != null ? '<a class="btn sm" href="https://www.google.com/maps/search/?api=1&query=' + j.lat + ',' + j.lng + '" target="_blank" rel="noopener">Google Maps ↗</a>' : '') + '</div></div>' : '';
+    $('jd').innerHTML = j ? '<div class="c gl" style="margin-top:8px"><b>' + esc(j.title) + '</b><p>' + esc(j.salary) + '</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><a class="btn pri sm" href="#job-' + j.id + '">'+TL('View details')+'</a>' + (j.lat != null && j.lng != null ? '<a class="btn sm" href="https://www.google.com/maps/search/?api=1&query=' + j.lat + ',' + j.lng + '" target="_blank" rel="noopener">Google Maps ↗</a>' : '') + '</div></div>' : '';
   }
   function bindMapInteractions() {
     var m = $('map'); if (!m || m.dataset.bound) return; m.dataset.bound = '1';
@@ -536,6 +536,7 @@ P.jobs.init = function () {
   }
   bindMapInteractions();
   function load(append) {
+    if (!$('rv') || !$('rad')) return;
     $('rv').textContent = $('rad').value;
     if (!append) page = 1;
     var c0 = currentCenter();
@@ -546,9 +547,10 @@ P.jobs.init = function () {
     if ($('allloc') && $('allloc').checked) qs.push('all=1');
     [['industry', 'ind'], ['type', 'typ'], ['mode', 'mod'], ['minSalary', 'msal'], ['posted', 'pst'], ['sort', 'srt'], ['q', 'kw'], ['location', 'loc']].forEach(function (k) { var v = ($(k[1]).value || '').trim(); if (v) qs.push(k[0] + '=' + encodeURIComponent(v)); });
     api('GET', '/api/jobs?' + qs.join('&') + locQS()).then(function (d) {
+      if (!$('loc')) return;
       data = append ? { jobs: data.jobs.concat(d.jobs), total: d.total } : d;
       var where = ($('loc').value || '').trim();
-      if ($('cn')) $('cn').textContent = (where ? 'Searching "' + where + '" (radius ignored). ' : '') + (LOC ? 'Centred on your location.' : 'Centred on the default area (Bettiah).');
+      if ($('cn')) $('cn').textContent = (where ? TL('Searching "{w}" (radius ignored). ').replace('{w}', where) : '') + TL(LOC ? 'Centred on your location.' : 'Centred on the default area (Bettiah).');
       draw();
     }).catch(function (e) { toast(e.message, 'err'); });
   }
@@ -585,10 +587,10 @@ P.job = function (n) {
     var acts = A.user && A.user.role !== 'seeker' ? '<p class="mu" style="margin-top:12px">Applying is available to job seeker accounts.</p>' :
       (j.applied ? '<p style="margin-top:12px">Your application: ' + B(j.applied) + '</p>' : '<button class="btn pri" style="margin-top:12px" data-act="apply" data-id="' + j.id + '">Apply</button>') +
       (j.saved ? ' <button class="btn" data-act="unsave" data-id="' + j.id + '" style="margin-top:12px">Unsave</button>' : ' <button class="btn" data-act="save" data-id="' + j.id + '" style="margin-top:12px">Save</button>');
-    var gmapBtn = (j.lat != null && j.lng != null) ? ' <a class="btn" style="margin-top:12px" href="https://www.google.com/maps/search/?api=1&query=' + j.lat + ',' + j.lng + '" target="_blank" rel="noopener">Open in Google Maps ↗</a>' : '';
+    var gmapBtn = (j.lat != null && j.lng != null) ? ' <a class="btn" style="margin-top:12px" href="https://www.google.com/maps/search/?api=1&query=' + j.lat + ',' + j.lng + '" target="_blank" rel="noopener">'+TL('Open in Google Maps ↗')+'</a>' : '';
     var shareBtn = ' <button class="btn" style="margin-top:12px" data-act="sharejob">Share link</button>';
     var sec = function (t, x) { return x ? '<h3 style="margin-top:14px">' + t + '</h3><p style="white-space:pre-wrap">' + esc(x) + '</p>' : ''; };
-    return '<h2 style="margin-top:10px">' + esc(j.title) + '</h2><p class="mu"><a href="#company-' + j.companyId + '">' + esc(j.company) + '</a>' + (j.distanceKm != null ? ' · ' + j.distanceKm + ' km' : '') + ' · ' + esc(j.salary) + '</p><p>' + (j.status !== 'Published' ? B(j.status) + ' ' : '') + (j.companyVerified ? '<span class="bd ok">Verified employer</span> ' : '') + '<span class="bd">' + esc(j.industry || '') + '</span> <span class="bd">' + esc(j.type || '') + '</span> <span class="bd">' + esc(j.mode || '') + '</span></p>' +
+    return '<h2 style="margin-top:10px">' + esc(j.title) + '</h2><p class="mu"><a href="#company-' + j.companyId + '">' + esc(j.company) + '</a>' + (j.distanceKm != null ? ' · ' + j.distanceKm + ' km' : '') + ' · ' + esc(j.salary) + '</p><p>' + (j.status !== 'Published' ? B(j.status) + ' ' : '') + (j.companyVerified ? '<span class="bd ok">'+TL('Verified employer')+'</span> ' : '') + '<span class="bd">' + esc(j.industry || '') + '</span> <span class="bd">' + esc(j.type || '') + '</span> <span class="bd">' + esc(j.mode || '') + '</span></p>' +
       '<div class="g2" style="margin-top:16px"><div class="gl c"><h3>Description</h3><p style="white-space:pre-wrap">' + esc(j.description || 'The employer has not added a description.') + '</p>' + sec('Responsibilities', j.responsibilities) + sec('Requirements', j.requirements) + '<h3 style="margin-top:14px">Skills</h3><div class="chips">' + (chips || '<span class="mu">None listed</span>') + '</div>' + (j.deadline ? '<p class="mu" style="margin-top:12px">Apply by ' + esc(j.deadline) + '</p>' : '') + '</div>' +
       '<div class="gl c">' + (ms ? '<h3>Why it may fit you</h3><span class="bd ok">Match ' + ms.score + '/100</span><ul class="ul">' + ms.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '<h3>Interested?</h3><p>Log in as a job seeker to see how well this job matches your profile.</p>') + acts + gmapBtn + shareBtn +
       (A.user ? '<div style="margin-top:18px">' + FM('report', [['Report this listing', 'reason', 'select', ['Asks for fees', 'Duplicate listing', 'Misleading information', 'Other']]], {}, [['Send report', null, '']]).replace('class="gl c f"', 'class="f"') + '</div>' : '') + '</div></div>';
@@ -1273,36 +1275,42 @@ var ONBOARD_PICK = '';
 function showOnboard() {
   if (document.querySelector('.onboard-ov')) return;
   var cards = Object.keys(IC).map(function (k, i) {
-    return '<button type="button" class="onboard-card-item" data-act="onboardpick" data-v="' + k + '" style="--i:' + i + '"><div class="onboard-card-top"><span class="onboard-ic" aria-hidden="true">' + catIcon(k) + '</span><span class="onboard-radio" aria-hidden="true"></span></div><h3>' + k + '</h3><p>' + ONBOARD_DESC[k] + '</p><span class="onboard-link">Browse ' + k + ' jobs →</span></button>';
+    return '<button type="button" class="onboard-card-item" data-act="onboardpick" data-v="' + k + '" style="--i:' + i + '"><div class="onboard-card-top"><span class="onboard-ic" aria-hidden="true">' + catIcon(k) + '</span><span class="onboard-radio" aria-hidden="true"></span></div><h3>' + catName(k) + '</h3><p>' + (UI_LANG === 'hi' ? tt('catd_' + k) : ONBOARD_DESC[k]) + '</p><span class="onboard-link">' + tt('onbBrowse').replace('{cat}', catName(k)) + '</span></button>';
   }).join('');
   var curTheme = document.documentElement.getAttribute('data-theme') || 'dark';
   var html = '<div class="onboard-ov" role="dialog" aria-modal="true" aria-label="Choose a job category"><div class="onboard-card">'
     + '<button class="onboard-close" type="button" data-act="onboardskip" aria-label="Close (optional)">' + ICON('x') + '</button>'
-    + '<div class="onboard-head"><span class="logo">EMPLOY</span><span class="onboard-pill">Quick start</span>'
-    + '<span class="lang-sw" role="group" aria-label="Voice language"><button class="btn sm lg-opt" type="button" data-act="setlang" data-v="en" aria-pressed="' + (VOICE.lang === 'en' ? 'true' : 'false') + '" title="English voice" aria-label="English voice">🇬🇧</button><button class="btn sm lg-opt" type="button" data-act="setlang" data-v="hi" aria-pressed="' + (VOICE.lang === 'hi' ? 'true' : 'false') + '" title="Hindi voice" aria-label="Hindi voice">🇮🇳</button></span>'
+    + '<div class="onboard-head"><span class="logo">EMPLOY</span><span class="onboard-pill">' + tt('onbPill') + '</span><span class="ui-lang" role="group" aria-label="Site language / भाषा"><button type="button" data-ui-lang="en" aria-pressed="false" title="English">EN</button><button type="button" data-ui-lang="hi" aria-pressed="false" title="हिन्दी">हिं</button></span>'
     + '<button class="btn sm" type="button" data-act="toggletheme" aria-label="Toggle theme">' + ICON(curTheme === 'light' ? 'sun' : 'moon') + '</button></div>'
-    + '<h2>What kind of job are you looking for?</h2><p class="mu">Pick a category and we will show you matching, verified vacancies right away.</p>'
+    + '<h2>' + tt('onbTitle') + '</h2><p class="mu">' + tt('onbSub') + '</p>'
     + '<div class="onboard-grid">' + cards + '</div>'
-    + '<div class="onboard-foot"><button class="btn onboard-skip" type="button" data-act="onboardskip">Skip &amp; browse all jobs</button><button class="btn pri onboard-cta" type="button" data-act="onboardgo" disabled>Select a category to continue</button></div>'
+    + '<div class="onboard-foot"><button class="btn onboard-skip" type="button" data-act="onboardskip">' + esc(tt('onbSkip')) + '</button><button class="btn pri onboard-cta" type="button" data-act="onboardgo" disabled>' + tt('onbCta') + '</button></div>'
     + '</div></div>';
   document.body.insertAdjacentHTML('beforeend', html);
   applyThemeIcon();
+  applyStaticI18n();
 }
+window.onUiLang = function () {
+  if (!document.querySelector('.onboard-ov')) return;
+  hideOnboard();
+  ONBOARD_PICK = '';
+  showOnboard();
+};
 function hideOnboard() {
   var ov = document.querySelector('.onboard-ov');
   if (ov) ov.remove();
-  try { localStorage.setItem('employ_onboarded', '1'); } catch (e) {}
 }
 act('onboardpick', function (el) {
   sfxClick();
   ONBOARD_PICK = el.getAttribute('data-v');
   [].forEach.call(document.querySelectorAll('.onboard-card-item'), function (b) { b.classList.toggle('sel', b === el); });
   var cta = document.querySelector('.onboard-cta');
-  if (cta) { cta.disabled = false; cta.textContent = 'Show ' + ONBOARD_PICK + ' jobs'; }
+  if (cta) { cta.disabled = false; cta.textContent = tt('onbCtaPick').replace('{cat}', catName(ONBOARD_PICK)); }
 });
 act('onboardskip', function () { hideOnboard(); });
 act('onboardgo', function () {
   if (!ONBOARD_PICK) return;
+  try { localStorage.setItem('employ_job_category_chosen', '1'); } catch (e) {}
   SEARCH = { q: '', location: '', industry: ONBOARD_PICK };
   hideOnboard();
   location.hash = 'jobs';
@@ -1318,14 +1326,19 @@ window.afterRender = function (h) {
     b.innerHTML = ICON(VOICE.on ? 'volume' : 'mute');
   });
   [].forEach.call(document.querySelectorAll('.lg-opt'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === VOICE.lang ? 'true' : 'false'); });
+  /* first render of a page load: ask on any entry page (deep links, #jobs, ...), not only on home */
+  if (!window.__onbChecked) {
+    window.__onbChecked = true;
+    try { if (!localStorage.getItem('employ_job_category_chosen')) showOnboard(); } catch (e) {}
+  }
   if (h === 'home') {
-    try { if (!localStorage.getItem('employ_onboarded')) showOnboard(); } catch (e) {}
+    try { if (!localStorage.getItem('employ_job_category_chosen')) showOnboard(); } catch (e) {}
     var activeRoleBtn = document.querySelector('.role-tabs button.pri');
     if (activeRoleBtn) positionRoleThumb(activeRoleBtn);
     var pill = document.querySelector('.pill2');
-    if (pill && pill.lastChild) pill.lastChild.textContent = 'Location-intelligent hiring · Live API';
-    var indSec = sectionByTitle('Popular industries');
-    if (indSec) [].forEach.call(indSec.querySelectorAll('.gl p'), function (p) { p.textContent = 'Explore open positions'; });
+    if (pill && pill.lastChild) pill.lastChild.textContent = tt('heroBadge');
+    var indSec = sectionByTitle(tt('secIndustriesTitle'));
+    if (indSec) [].forEach.call(indSec.querySelectorAll('.gl p'), function (p) { p.textContent = tt('indExplore'); });
     api('GET', '/api/stats').then(function (s) {
       var bs = document.querySelectorAll('.hs b'), sm = document.querySelectorAll('.hs small');
       function countTo(el, target, suffix) {
@@ -1338,8 +1351,8 @@ window.afterRender = function (h) {
           if (n >= t) clearInterval(iv);
         }, 28);
       }
-      if (bs[0]) { countTo(bs[0], s.vacancies, ''); sm[0].textContent = 'Open vacancies'; }
-      if (bs[1]) { countTo(bs[1], s.employers, ''); sm[1].textContent = 'Verified employers'; }
+      if (bs[0]) { countTo(bs[0], s.vacancies, ''); sm[0].textContent = tt('statOpen'); }
+      if (bs[1]) { countTo(bs[1], s.employers, ''); sm[1].textContent = tt('statVerified'); }
       if (bs[2] && s.radius) { bs[2].textContent = s.radius + ' km'; }
     }).catch(function () {});
     api('GET', '/api/jobs?pageSize=3&sort=newest&all=1').then(function (d) {
@@ -1367,24 +1380,24 @@ window.afterRender = function (h) {
       }
       if (list && d.jobs.length) {
         list.innerHTML = d.jobs.slice(0, 3).map(function (j) {
-          return '<div>' + AV(j.company || 'Co') + '<p><b><a href="#job-' + j.id + '">' + esc(j.title) + '</a></b><small>' + esc(j.company) + (j.distanceKm != null ? ' · ' + j.distanceKm + ' km' : '') + '</small></p>' + (j.match != null ? '<em>' + j.match + '</em>' : '<em>' + esc(j.type || 'Open') + '</em>') + '</div>';
+          return '<div>' + AV(j.company || 'Co') + '<p><b><a href="#job-' + j.id + '">' + esc(j.title) + '</a></b><small>' + esc(j.company) + (j.distanceKm != null ? ' · ' + j.distanceKm + ' km' : '') + '</small></p>' + (j.match != null ? '<em>' + j.match + '</em>' : '<em>' + esc(TL(j.type || 'Open')) + '</em>') + '</div>';
         }).join('');
       }
-      var sec = sectionByTitle('Featured opportunities');
+      var sec = sectionByTitle(tt('secFeaturedTitle'));
       if (sec) {
         var sub = sec.querySelector('h2 + p.mu'), grid = sec.querySelector('.g3');
-        if (sub) sub.textContent = 'Latest published vacancies';
-        if (grid) grid.innerHTML = d.jobs.length ? d.jobs.slice(0, 3).map(function (j) { return JC2(j); }).join('') : '<p class="mu">No published vacancies right now.</p>';
+        if (sub) sub.textContent = tt('secFeaturedSub');
+        if (grid) grid.innerHTML = d.jobs.length ? d.jobs.slice(0, 3).map(function (j) { return JC2(j); }).join('') : '<p class="mu">'+TL('No published vacancies right now.')+'</p>';
       }
     }).catch(function () {});
     api('GET', '/api/companies').then(function (d) {
-      var sec = sectionByTitle('Featured employers');
+      var sec = sectionByTitle(tt('secEmployersTitle'));
       if (sec) {
         var sub = sec.querySelector('h2 + p.mu'), grid = sec.querySelector('.g3');
-        if (sub) sub.textContent = 'Verification is granted only by admins.';
+        if (sub) sub.textContent = tt('secEmployersSub');
         if (grid) grid.innerHTML = d.companies.length ? d.companies.slice(0, 3).map(function (c) {
-          return '<a class="gl c" href="#company-' + c.id + '"><h3>' + esc(c.name) + '</h3><p>' + esc(c.industry || '') + ' ' + B(c.verification) + '</p></a>';
-        }).join('') : '<p class="mu">No employers registered yet.</p>';
+          return '<a class="gl c" href="#company-' + c.id + '"><h3>' + esc(c.name) + '</h3><p>' + esc(catName(c.industry || '')) + ' ' + B(c.verification) + '</p></a>';
+        }).join('') : '<p class="mu">'+TL('No employers registered yet.')+'</p>';
       }
     }).catch(function () {});
   }

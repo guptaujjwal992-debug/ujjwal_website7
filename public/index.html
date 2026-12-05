@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EMPLOY — Discover opportunities near you</title>
 <meta name="theme-color" content="#08081a">
+<script src="/theme-init.js"></script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/favicon.svg">
@@ -12,11 +13,12 @@
 <style>
 :root {
   color-scheme: dark;
-  --bg: #08081a;
-  --glass-1: rgba(255, 255, 255, 0.10);
-  --glass-2: rgba(255, 255, 255, 0.04);
-  --glass-tint: rgba(14, 16, 42, 0.36);
-  --glass-hover: rgba(255, 255, 255, 0.15);
+  --bg: #05050f;
+  --glass-1: rgba(148, 163, 184, 0.09);
+  --glass-2: rgba(148, 163, 184, 0.03);
+  --glass-tint: rgba(14, 16, 42, 0.5);
+  --glass-hover: rgba(148, 163, 184, 0.12);
+  --spotlight: rgba(139, 92, 246, 0.2);
   --border: rgba(255, 255, 255, 0.16);
   --border-strong: rgba(255, 255, 255, 0.28);
   --text: #ffffff;
@@ -30,7 +32,7 @@
   --warn: #fbbf24;
   --err: #f87171;
   --grad: linear-gradient(120deg, #c4b5fd, #60a5fa 48%, #34d399 82%, #22d3ee);
-  --grad-btn: linear-gradient(125deg, rgba(139, 92, 246, 0.85), rgba(59, 130, 246, 0.82), rgba(16, 185, 129, 0.78));
+  --grad-btn: linear-gradient(125deg, rgba(139, 92, 246, 0.85), rgba(37, 99, 235, 0.88), rgba(4, 120, 87, 0.9));
   --shadow: 0 16px 44px -16px rgba(4, 4, 24, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
   --radius-lg: 20px;
 }
@@ -41,12 +43,15 @@ html[data-theme="light"] {
   --glass-2: rgba(255, 255, 255, 0.42);
   --glass-tint: rgba(255, 255, 255, 0.58);
   --glass-hover: rgba(15, 23, 42, 0.06);
+  --spotlight: rgba(124, 58, 237, 0.12);
   --border: rgba(15, 23, 42, 0.12);
   --border-strong: rgba(15, 23, 42, 0.2);
   --text: #0f172a;
   --text-2: #1e293b;
   --muted: #52607a;
   --shadow: 0 16px 44px -20px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -1px 0 rgba(15, 23, 42, 0.04);
+  --grad: linear-gradient(120deg, #7c3aed, #2563eb 48%, #059669 82%, #0891b2);
+  --grad-btn: linear-gradient(125deg, #7c3aed, #2563eb, #047857);
 }
 html[data-theme="light"] { background: #eef1f8; }
 .ico-svg { width: 18px; height: 18px; flex: none; display: block; }
@@ -107,9 +112,50 @@ html[data-theme="light"] .bar {
   background: linear-gradient(90deg, rgba(139, 92, 246, 0.1), rgba(59, 130, 246, 0.09), rgba(34, 211, 238, 0.08)), rgba(255, 255, 255, 0.8);
 }
 html[data-theme="light"] .notif-tag { background: rgba(34, 211, 238, 0.14); border-color: rgba(8, 145, 178, 0.4); color: #0e7490; }
-html[data-theme="light"] .notif-tag.nt-verified { background: rgba(16, 185, 129, 0.14); border-color: rgba(5, 150, 105, 0.4); color: #047857; }
-html[data-theme="light"] .notif-tag.nt-new { background: rgba(245, 158, 11, 0.16); border-color: rgba(217, 119, 6, 0.4); color: #b45309; }
+/* ---- light theme contrast (WCAG AA 4.5:1) ---- */
+html[data-theme="light"] { --muted: #44526b; }
+html[data-theme="light"] .tag { color: #0e7490; }
+html[data-theme="light"] .sal { color: #0f172a !important; }
+html[data-theme="light"] .sh-live, html[data-theme="light"] .sh-list em { color: #065f46; background: rgba(16, 185, 129, 0.14); border-color: rgba(4, 120, 87, 0.4); }
+html[data-theme="light"] .bd.ok { color: #065f46; background: rgba(16, 185, 129, 0.12); border-color: rgba(4, 120, 87, 0.4); }
+html[data-theme="light"] .bd.w { color: #92400e; background: rgba(245, 158, 11, 0.14); border-color: rgba(146, 64, 14, 0.4); }
+html[data-theme="light"] .bd.e { color: #b91c1c; background: rgba(239, 68, 68, 0.1); border-color: rgba(185, 28, 28, 0.4); }
+html[data-theme="light"] .bd.i { color: #155e75; background: rgba(34, 211, 238, 0.14); border-color: rgba(14, 116, 144, 0.4); }
+html[data-theme="light"] input::placeholder, html[data-theme="light"] textarea::placeholder { color: #566680; }
+html[data-theme="light"] .sb a, html[data-theme="light"] .toc button { color: #334155; }
+html[data-theme="light"] .sb a:hover, html[data-theme="light"] .toc button:hover { background: rgba(15, 23, 42, 0.07); color: #0f172a; }
+html[data-theme="light"] .sb a.on { background: linear-gradient(90deg, rgba(124, 58, 237, 0.16), transparent); color: #4c1d95; box-shadow: inset 3px 0 0 #7c3aed; }
+html[data-theme="light"] .toc button.on { background: linear-gradient(135deg, rgba(124, 58, 237, 0.16), rgba(37, 99, 235, 0.1)); color: #4c1d95; box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.35); }
+html[data-theme="light"] .toc button.on .toc-ic { color: #5b21b6; background: rgba(124, 58, 237, 0.16); border-color: rgba(124, 58, 237, 0.4); }
+html[data-theme="light"] .toc button:hover .toc-ic { color: #0f172a; }
+html[data-theme="light"] .toc h5, html[data-theme="light"] .sb h4 { color: #0e7490; }
+html[data-theme="light"] .cd-ic { color: #5b21b6; }
+html[data-theme="light"] .ind-arr, html[data-theme="light"] .fa, html[data-theme="light"] .opt span:last-child { color: #0e7490; opacity: 1; }
+html[data-theme="light"] .map-attr { color: #f1f5f9; background: rgba(8, 10, 26, 0.85); }
+html[data-theme="light"] .notif-tag.nt-verified { background: rgba(16, 185, 129, 0.14); border-color: rgba(5, 150, 105, 0.4); color: #065f46; }
+html[data-theme="light"] .notif-tag.nt-new { background: rgba(245, 158, 11, 0.16); border-color: rgba(217, 119, 6, 0.4); color: #92400e; }
 html[data-theme="light"] .notif-tag.nt-alert { background: rgba(139, 92, 246, 0.14); border-color: rgba(109, 40, 217, 0.4); color: #6d28d9; }
+html[data-theme="light"] .cube div {
+  color: #1e1b3a;
+  border-color: rgba(109, 40, 217, 0.4);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.55), rgba(34, 211, 238, 0.4));
+  box-shadow: inset 0 0 24px rgba(109, 40, 217, 0.25), 0 10px 22px rgba(76, 29, 149, 0.22);
+}
+html[data-theme="light"] .ly {
+  color: #1e1b3a;
+  border-color: rgba(109, 40, 217, 0.35);
+  box-shadow: 0 14px 26px rgba(76, 29, 149, 0.2);
+}
+html[data-theme="light"] .l1 { background: rgba(34, 211, 238, 0.55); }
+html[data-theme="light"] .l2 { background: rgba(59, 130, 246, 0.55); }
+html[data-theme="light"] .l3 { background: rgba(139, 92, 246, 0.6); }
+html[data-theme="light"] .notif-pop {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(244, 247, 253, 0.98));
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+}
+html[data-theme="light"] .notif-item { background: rgba(15, 23, 42, 0.04); border-color: rgba(15, 23, 42, 0.12); }
+html[data-theme="light"] .notif-item.unread { background: rgba(59, 130, 246, 0.08); border-color: rgba(59, 130, 246, 0.35); }
 
 *, *::before, *::after { box-sizing: border-box; }
 html {
@@ -120,11 +166,11 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(46% 38% at 10% 8%, rgba(139, 92, 246, 0.55), transparent 70%),
-    radial-gradient(42% 36% at 90% 10%, rgba(59, 130, 246, 0.52), transparent 70%),
-    radial-gradient(44% 38% at 80% 88%, rgba(16, 185, 129, 0.36), transparent 70%),
-    radial-gradient(40% 38% at 12% 86%, rgba(34, 211, 238, 0.30), transparent 70%),
-    linear-gradient(140deg, #130d3a, #0a173d 52%, #072238);
+    radial-gradient(46% 38% at 10% 8%, rgba(139, 92, 246, 0.32), transparent 70%),
+    radial-gradient(42% 36% at 90% 10%, rgba(59, 130, 246, 0.28), transparent 70%),
+    radial-gradient(44% 38% at 80% 88%, rgba(16, 185, 129, 0.18), transparent 70%),
+    radial-gradient(40% 38% at 12% 86%, rgba(34, 211, 238, 0.15), transparent 70%),
+    linear-gradient(140deg, #07061a, #050b1c 52%, #040d16);
   background-attachment: fixed;
   color: var(--text-2);
   font: 15px/1.6 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -207,7 +253,7 @@ nav.top {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04)), rgba(10, 11, 32, 0.88);
+  background: linear-gradient(180deg, rgba(148, 163, 184, 0.08), rgba(148, 163, 184, 0.02)), rgba(10, 11, 32, 0.88);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   border-bottom: 1px solid var(--border-strong);
@@ -373,7 +419,7 @@ nav.top .w > div:last-child { display: flex; align-items: center; gap: 6px; just
   height: 17px;
   padding: 0 5px;
   border-radius: 99px;
-  background: var(--err);
+  background: #dc2626;
   color: #fff;
   font-size: 10.5px;
   font-weight: 700;
@@ -443,13 +489,13 @@ nav.top .w > div:last-child { display: flex; align-items: center; gap: 6px; just
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.16), transparent 65%);
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), var(--spotlight), transparent 65%);
   opacity: 0;
   transition: opacity 0.3s;
   pointer-events: none;
 }
 .gl.c:hover::before { opacity: 1; }
-.gl.c:hover { border-color: rgba(255, 255, 255, 0.42); }
+.gl.c:hover { border-color: rgba(139, 92, 246, 0.45); }
 a.gl.c:hover, .jc:hover {
   transform: translateY(-3px);
   box-shadow: 0 24px 48px -18px rgba(4, 4, 24, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.4);
@@ -536,10 +582,10 @@ a.gl.c:hover, .jc:hover {
   justify-content: center;
   gap: 7px;
   border: 1px solid var(--border-strong);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.05));
+  background: linear-gradient(135deg, rgba(148, 163, 184, 0.14), rgba(148, 163, 184, 0.04));
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
   color: #fff;
   padding: 9px 16px;
   border-radius: 11px;
@@ -550,7 +596,7 @@ a.gl.c:hover, .jc:hover {
   white-space: nowrap;
   transition: background 0.18s, border-color 0.18s, transform 0.15s, box-shadow 0.18s;
 }
-.btn:hover { background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.09)); border-color: rgba(255, 255, 255, 0.48); transform: translateY(-1px); }
+.btn:hover { background: linear-gradient(135deg, rgba(139, 92, 246, 0.26), rgba(34, 211, 238, 0.12)); border-color: rgba(167, 139, 250, 0.55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 18px -8px rgba(139, 92, 246, 0.5); transform: translateY(-1px); }
 .btn:active:not(:disabled) { transform: scale(0.96); transition-duration: 0.08s; }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 .btn.pri {
@@ -575,6 +621,49 @@ a.gl.c:hover, .jc:hover {
 .btn.d { border-color: rgba(248, 113, 113, 0.45); color: #fecaca; background: rgba(239, 68, 68, 0.14); }
 .btn.d:hover { background: rgba(239, 68, 68, 0.24); border-color: rgba(248, 113, 113, 0.75); }
 .btn.sm { padding: 6px 12px; font-size: 13px; border-radius: 9px; }
+
+/* ---- header + alert bar controls: one shared height, even gaps ---- */
+nav.top .w > div:last-child { gap: 8px; }
+nav.top .w > div:last-child > .btn,
+nav.top .w > div:last-child > .notif-wrap > .btn,
+#auth .btn { height: 38px; padding: 0 16px; border-radius: 11px; box-sizing: border-box; font-size: 13.5px; }
+#theme-toggle, #nav-bell, nav.top [data-onclick="cp()"] { padding: 0; min-width: 38px; }
+#theme-toggle, #nav-bell { width: 38px; }
+nav.top [data-onclick="cp()"] { min-width: 46px; letter-spacing: 0.02em; }
+#theme-toggle .ico-svg { width: 18px; height: 18px; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+#theme-toggle:hover .ico-svg { transform: rotate(28deg) scale(1.1); color: #fcd34d; }
+html[data-theme="light"] #theme-toggle:hover .ico-svg { color: #f59e0b; }
+.nav-bell .ico-svg { width: 18px; height: 18px; }
+.nav-bell:hover .ico-svg { animation: bell-ring 0.6s ease; transform-origin: 50% 8%; }
+@keyframes bell-ring { 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+#auth { display: inline-flex; align-items: center; gap: 8px; }
+#auth .btn.pri { box-shadow: 0 8px 22px -10px rgba(139, 92, 246, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+#auth .btn.pri:hover { transform: translateY(-2px); }
+.ui-lang { height: 38px; box-sizing: border-box; align-items: center; }
+.ui-lang::before { height: 30px; width: 38px; }
+.ui-lang button { height: 30px; width: 38px; }
+html[lang="hi"] .ui-lang::before { transform: translateX(38px); }
+.links a { position: relative; transition: background 0.18s, color 0.18s, transform 0.18s; }
+.links a:hover { transform: translateY(-1px); }
+.notif-bar-acts .btn.sm { height: 32px; padding: 0 14px; box-sizing: border-box; }
+#notif-bar-prev, #notif-bar-next { width: 32px; padding: 0; font-size: 17px; line-height: 1; }
+.notif-bar-acts .notif-x { width: 32px; height: 32px; padding: 0; display: inline-grid; place-items: center; font-size: 19px; }
+@media (max-width: 960px) {
+  nav.top .w { row-gap: 8px; }
+  .links { justify-content: safe center; gap: 2px; }
+  .links a { padding: 8px 12px; font-size: 13.5px; }
+}
+@media (max-width: 600px) {
+  nav.top .w > div:last-child > .btn, nav.top .w > div:last-child > .notif-wrap > .btn, #auth .btn { height: 36px; padding: 0 12px; }
+  #theme-toggle, #nav-bell { width: 36px; padding: 0; }
+  .ui-lang { height: 36px; }
+  .ui-lang::before, .ui-lang button { height: 28px; width: 34px; }
+  html[lang="hi"] .ui-lang::before { transform: translateX(34px); }
+  nav.top .w > div:last-child { gap: 6px; flex: 1 1 100%; justify-content: space-between; }
+  #auth { margin-left: auto; }
+}
+html[data-theme="light"] .links a.on { color: #4c1d95; background: linear-gradient(135deg, rgba(124, 58, 237, 0.16), rgba(37, 99, 235, 0.1)); box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.3); }
+html[data-theme="light"] .links a:hover { color: #1e1b3a; background: rgba(15, 23, 42, 0.07); }
 
 /* Inputs */
 input, select, textarea {
@@ -641,7 +730,7 @@ select option { background: #14123a; color: #fff; }
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.55;
+  opacity: 0.9;
   pointer-events: none;
 }
 .orb {
@@ -652,6 +741,7 @@ select option { background: #14123a; color: #fff; }
   animation: fl 9s ease-in-out infinite alternate;
   pointer-events: none;
 }
+html:not([data-theme="light"]) .orb { opacity: 0.2; }
 @keyframes fl { to { transform: translate(28px, -28px) scale(1.12); } }
 
 /* 3D Orbital Rings in Hero Backdrop */
@@ -671,10 +761,13 @@ select option { background: #14123a; color: #fff; }
   inset: 0;
   border-radius: 50%;
   border: 1px solid rgba(167, 139, 250, 0.42);
-  animation: s1 22s linear infinite;
+  animation: s1 14s linear infinite;
 }
-.orbit.o2 { inset: 64px; border-color: rgba(96, 165, 250, 0.46); animation: s2 28s linear infinite; }
-.orbit.o3 { inset: 128px; border-color: rgba(34, 211, 238, 0.5); animation: s1 15s linear infinite reverse; }
+.orbit::after { content: ""; position: absolute; top: -5px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #a78bfa; box-shadow: 0 0 14px 3px rgba(167, 139, 250, 0.9); }
+.orbit.o2::after { background: #60a5fa; box-shadow: 0 0 14px 3px rgba(96, 165, 250, 0.9); }
+.orbit.o3::after { background: #22d3ee; box-shadow: 0 0 14px 3px rgba(34, 211, 238, 0.9); }
+.orbit.o2 { inset: 64px; border-color: rgba(96, 165, 250, 0.46); animation: s2 18s linear infinite; }
+.orbit.o3 { inset: 128px; border-color: rgba(34, 211, 238, 0.5); animation: s1 10s linear infinite reverse; }
 .core {
   position: absolute;
   inset: 225px;
@@ -1141,6 +1234,29 @@ select option { background: #14123a; color: #fff; }
 @keyframes f2 { from { transform: translateZ(44px); } to { transform: translateZ(62px); } }
 @keyframes f3 { from { transform: translateZ(88px); } to { transform: translateZ(116px); } }
 
+/* ---- dim theme: richer gradients and clearer 3D ---- */
+html:not([data-theme="light"]) .stage3d::before { background: radial-gradient(circle at 30% 45%, rgba(139, 92, 246, 0.38), transparent 60%), radial-gradient(circle at 72% 55%, rgba(34, 211, 238, 0.26), transparent 60%); }
+html:not([data-theme="light"]) .cube div { border-color: rgba(196, 181, 253, 0.75); background: linear-gradient(135deg, rgba(124, 58, 237, 0.7), rgba(8, 145, 178, 0.55)); text-shadow: 0 1px 5px rgba(0, 0, 0, 0.45); box-shadow: inset 0 0 28px rgba(196, 181, 253, 0.4), 0 0 26px rgba(139, 92, 246, 0.55); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45); }
+html:not([data-theme="light"]) .cube .f2, html:not([data-theme="light"]) .cube .f5 { background: linear-gradient(135deg, rgba(59, 130, 246, 0.62), rgba(139, 92, 246, 0.45)); }
+html:not([data-theme="light"]) .cube .f3, html:not([data-theme="light"]) .cube .f6 { background: linear-gradient(135deg, rgba(8, 145, 178, 0.62), rgba(4, 120, 87, 0.55)); }
+html:not([data-theme="light"]) .ly { border-color: rgba(255, 255, 255, 0.7); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5); }
+html:not([data-theme="light"]) .l1 { background: linear-gradient(135deg, rgba(8, 145, 178, 0.82), rgba(4, 120, 87, 0.65)); box-shadow: 0 18px 30px rgba(34, 211, 238, 0.35); }
+html:not([data-theme="light"]) .l2 { background: linear-gradient(135deg, rgba(37, 99, 235, 0.82), rgba(8, 145, 178, 0.6)); box-shadow: 0 18px 30px rgba(59, 130, 246, 0.4); }
+html:not([data-theme="light"]) .l3 { background: linear-gradient(135deg, rgba(139, 92, 246, 0.8), rgba(59, 130, 246, 0.55)); box-shadow: 0 18px 30px rgba(139, 92, 246, 0.45); }
+html:not([data-theme="light"]) .scene { opacity: 0.9; }
+html:not([data-theme="light"]) .orbit { border-color: rgba(196, 181, 253, 0.7); box-shadow: 0 0 22px rgba(139, 92, 246, 0.35), inset 0 0 22px rgba(139, 92, 246, 0.2); }
+html:not([data-theme="light"]) .orbit.o2 { border-color: rgba(96, 165, 250, 0.75); box-shadow: 0 0 22px rgba(59, 130, 246, 0.35); }
+html:not([data-theme="light"]) .orbit.o3 { border-color: rgba(34, 211, 238, 0.8); box-shadow: 0 0 22px rgba(34, 211, 238, 0.35); }
+html:not([data-theme="light"]) .core { box-shadow: 0 0 110px rgba(139, 92, 246, 0.95), 0 0 40px rgba(34, 211, 238, 0.6); }
+html:not([data-theme="light"]) .orb { opacity: 0.34; }
+html:not([data-theme="light"]) { --grad: linear-gradient(120deg, #c084fc, #60a5fa 40%, #22d3ee 70%, #34d399); }
+html:not([data-theme="light"]) .gt { background-size: 220% auto; filter: drop-shadow(0 0 18px rgba(139, 92, 246, 0.35)); }
+html:not([data-theme="light"]) .btn.pri { box-shadow: 0 10px 26px -8px rgba(99, 102, 241, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+@media (max-width: 1040px) {
+  .hero .scene { display: block; right: -170px; top: 42%; transform: scale(0.6); transform-origin: 50% 50%; opacity: 0.55; z-index: 0; }
+  .hero-grid { position: relative; z-index: 1; }
+}
+
 /* Sections & Grids */
 section.s { padding: 72px 0; }
 section.s.alt { background: rgba(255, 255, 255, 0.025); border-block: 1px solid var(--border); }
@@ -1274,7 +1390,7 @@ section.s.alt { background: rgba(255, 255, 255, 0.025); border-block: 1px solid 
   font: 700 13px 'Plus Jakarta Sans', sans-serif;
   color: #fff;
   position: relative;
-  background: linear-gradient(135deg, #8b5cf6, #22d3ee);
+  background: linear-gradient(135deg, #7c3aed, #2563eb);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 16px rgba(139, 92, 246, 0.4);
   margin-bottom: 8px;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
@@ -1736,6 +1852,20 @@ form.f .full { grid-column: 1 / -1; }
   background: linear-gradient(135deg, #34d399, #059669);
   box-shadow: 0 14px 36px rgba(5, 150, 105, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.25);
 }
+.fab-chat::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.55), transparent 70%);
+  z-index: -1;
+  animation: fab-pulse-ring 2.6s ease-out infinite;
+}
+@keyframes fab-pulse-ring {
+  0% { transform: scale(0.82); opacity: 0.65; }
+  70%, 100% { transform: scale(1.45); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .fab-chat::before { animation: none; } }
 .fab-voice {
   width: 46px;
   height: 46px;
@@ -1820,6 +1950,17 @@ form.f .full { grid-column: 1 / -1; }
 }
 [data-act="voicetoggle"][aria-pressed="true"] { color: #6ee7b7; border-color: rgba(110, 231, 183, 0.5); }
 @media (prefers-reduced-motion: reduce) { .mic-btn.listening::after { animation: none; } }
+.ui-lang { position: relative; display: inline-flex; vertical-align: middle; flex: none; padding: 3px; border-radius: 99px; border: 1px solid var(--border-strong); background: linear-gradient(135deg, rgba(148, 163, 184, 0.14), rgba(148, 163, 184, 0.04)); }
+.ui-lang::before { content: ""; position: absolute; top: 3px; left: 3px; width: 36px; height: 26px; border-radius: 99px; background: var(--grad-btn); box-shadow: 0 4px 14px -4px rgba(139, 92, 246, 0.75); transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1); }
+html[lang="hi"] .ui-lang::before { transform: translateX(36px); }
+.ui-lang button { position: relative; z-index: 1; width: 36px; height: 26px; padding: 0; border: 0; border-radius: 99px; background: none; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: 0.02em; cursor: pointer; transition: color 0.25s, transform 0.2s; }
+.ui-lang button:hover { color: var(--text); }
+.ui-lang button:active { transform: scale(0.9); }
+.ui-lang button[aria-pressed="true"] { color: #fff; }
+.ui-lang button:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
+#app.lang-swap { animation: lang-swap 0.45s ease; }
+@keyframes lang-swap { from { opacity: 0.25; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ui-lang::before { transition: none; } #app.lang-swap { animation: none; } }
 .lang-sw { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 99px; overflow: hidden; flex: none; }
 .lang-sw .lg-opt { border: none; border-radius: 0; width: 30px; height: 30px; padding: 0; display: grid; place-items: center; font-size: 15px; line-height: 1; background: transparent; opacity: 0.55; filter: grayscale(0.4); transition: opacity 0.15s ease, filter 0.15s ease, background 0.15s ease; }
 .lang-sw .lg-opt[aria-pressed="true"] { background: rgba(255, 255, 255, 0.12); opacity: 1; filter: none; }
@@ -2017,10 +2158,10 @@ footer a:hover { color: #fff; }
 @keyframes onboard-pop-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
 .onboard-close {
   position: absolute;
-  top: 18px;
-  right: 18px;
-  width: 34px;
-  height: 34px;
+  top: 28px;
+  right: 30px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -2032,8 +2173,14 @@ footer a:hover { color: #fff; }
 }
 .onboard-close .ico-svg { width: 15px; height: 15px; }
 .onboard-close:hover { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.4); color: #f87171; transform: rotate(90deg) scale(1.08); }
-.onboard-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding-right: 34px; }
+.onboard-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding-right: 52px; min-height: 38px; }
 .onboard-head .logo { margin-right: auto; }
+@media (max-width: 560px) {
+  .onboard-card { padding: 22px 18px 20px; }
+  .onboard-close { top: 22px; right: 18px; }
+  .onboard-head { gap: 8px; padding-right: 46px; }
+  .onboard-head .onboard-pill { display: none; }
+}
 .onboard-pill {
   background: rgba(52, 211, 153, 0.14);
   border: 1px solid rgba(52, 211, 153, 0.38);
@@ -2102,7 +2249,7 @@ footer a:hover { color: #fff; }
 .onboard-skip { background: none; border: 0; color: var(--muted); font: inherit; cursor: pointer; padding: 8px 4px; }
 .onboard-skip:hover { color: #fff; }
 .onboard-cta:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(0.3); }
-html[data-theme="light"] .onboard-pill { background: rgba(16, 185, 129, 0.14); border-color: rgba(5, 150, 105, 0.4); color: #047857; }
+html[data-theme="light"] .onboard-pill { background: rgba(16, 185, 129, 0.14); border-color: rgba(5, 150, 105, 0.4); color: #065f46; }
 html[data-theme="light"] .onboard-link { color: #047857; }
 html[data-theme="light"] .onboard-ic { background: rgba(15, 23, 42, 0.05); border-color: rgba(15, 23, 42, 0.14); }
 html[data-theme="light"] .onboard-radio { border-color: rgba(15, 23, 42, 0.25); }
@@ -2119,16 +2266,16 @@ html[data-theme="light"] .onboard-skip:hover { color: #0f172a; }
 <body>
 <div id="scrollbar" aria-hidden="true"></div>
 <nav class="top"><div class="w"><div><a class="logo" href="#home"><span class="logo-mark" aria-hidden="true">E</span><span>EMPLOY</span></a></div>
-<div class="links"><a href="#jobs">Jobs</a><a href="#automation">AI Search</a><a href="#companies">Companies</a><a href="#how-it-works">How it works</a><a href="#features">Features</a><a href="#options">Directory</a><a href="#contact">Contact</a></div>
-<div><button class="btn sm" id="theme-toggle" type="button" data-act="toggletheme" aria-label="Switch to light theme" aria-pressed="false">🌙</button> <button class="btn sm" data-onclick="cp()" aria-label="Open command palette">⌘K</button> <span class="notif-wrap"><button class="btn sm nav-bell" id="nav-bell" type="button" data-act="navbell" aria-label="Notifications" aria-expanded="false"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> <em class="nav-bell-cnt" id="nav-bell-cnt" hidden>0</em></button><div class="notif-pop" id="notif-pop" role="dialog" aria-label="Notifications panel" hidden></div></span> <span id="auth"><a class="btn sm" href="#login">Log in</a> <a class="btn sm pri" href="#register">Register</a></span></div></div></nav>
-<div class="bar" id="notif-bar" role="region" aria-label="Live notification bar"><div class="w notif-bar-w"><div class="notif-bar-main"><span class="notif-dot" aria-hidden="true"></span><span class="notif-tag" id="notif-bar-tag">LIVE</span><span class="notif-msg" id="notif-bar-msg">Loading latest updates and nearby opportunities…</span></div><div class="notif-bar-acts"><a class="btn sm" id="notif-bar-link" href="#jobs">Browse jobs</a><button class="btn sm" id="notif-bar-prev" type="button" data-act="nbprev" aria-label="Previous alert" hidden>‹</button><button class="btn sm" id="notif-bar-next" type="button" data-act="nbnext" aria-label="Next alert" hidden>›</button><button class="btn sm pri" id="notif-bar-read" type="button" data-act="readall" hidden>Mark read</button><button class="btn sm" id="notif-bar-all" type="button" data-act="navbell">Alerts</button><button class="notif-x" id="notif-bar-close" type="button" data-act="nbhide" aria-label="Hide notification bar">×</button></div></div><i class="notif-prog" id="notif-prog" aria-hidden="true"></i></div>
+<div class="links"><a href="#jobs" data-i18n="navJobs">Jobs</a><a href="#automation" data-i18n="navAiSearch">AI Search</a><a href="#companies" data-i18n="navCompanies">Companies</a><a href="#how-it-works" data-i18n="navHow">How it works</a><a href="#features" data-i18n="navFeatures">Features</a><a href="#options" data-i18n="navDirectory">Directory</a><a href="#contact" data-i18n="navContact">Contact</a></div>
+<div><span class="ui-lang" role="group" aria-label="Site language / भाषा"><button type="button" data-ui-lang="en" aria-pressed="false" title="English">EN</button><button type="button" data-ui-lang="hi" aria-pressed="false" title="हिन्दी">हिं</button></span> <button class="btn sm" id="theme-toggle" type="button" data-act="toggletheme" aria-label="Switch to light theme" aria-pressed="false"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5A8.5 8.5 0 1 1 11.5 3a7 7 0 0 0 9.5 9.5z"/></svg></button> <button class="btn sm" data-onclick="cp()" aria-label="Open command palette">⌘K</button> <span class="notif-wrap"><button class="btn sm nav-bell" id="nav-bell" type="button" data-act="navbell" aria-label="Notifications" aria-expanded="false"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> <em class="nav-bell-cnt" id="nav-bell-cnt" hidden>0</em></button><div class="notif-pop" id="notif-pop" role="dialog" aria-label="Notifications panel" hidden></div></span> <span id="auth"><a class="btn sm" href="#login" data-i18n="navLogin">Log in</a> <a class="btn sm pri" href="#register" data-i18n="navRegister">Register</a></span></div></div></nav>
+<div class="bar" id="notif-bar" role="region" aria-label="Live notification bar"><div class="w notif-bar-w"><div class="notif-bar-main"><span class="notif-dot" aria-hidden="true"></span><span class="notif-tag" id="notif-bar-tag">LIVE</span><span class="notif-msg" id="notif-bar-msg" data-i18n="notifDefault">Loading latest updates and nearby opportunities…</span></div><div class="notif-bar-acts"><a class="btn sm" id="notif-bar-link" href="#jobs" data-i18n="notifBrowse">Browse jobs</a><button class="btn sm" id="notif-bar-prev" type="button" data-act="nbprev" aria-label="Previous alert" hidden>‹</button><button class="btn sm" id="notif-bar-next" type="button" data-act="nbnext" aria-label="Next alert" hidden>›</button><button class="btn sm pri" id="notif-bar-read" type="button" data-act="readall" hidden data-i18n="notifMarkRead">Mark read</button><button class="btn sm" id="notif-bar-all" type="button" data-act="navbell" data-i18n="notifAlerts">Alerts</button><button class="notif-x" id="notif-bar-close" type="button" data-act="nbhide" aria-label="Hide notification bar">×</button></div></div><i class="notif-prog" id="notif-prog" aria-hidden="true"></i></div>
 <main id="app"></main>
-<footer><div class="w"><div class="fc"><div><a class="logo" href="#home"><span class="logo-mark" aria-hidden="true">E</span><span>EMPLOY</span></a><p>Location-intelligent hiring that connects local talent with verified employers.</p></div><div><h5>Job seekers</h5><a href="#jobs">Browse jobs</a><a href="#companies">Companies</a><a href="#seeker-dashboard">Dashboard</a></div><div><h5>Employers</h5><a href="#register">Post a job</a><a href="#employer-dashboard">Dashboard</a><a href="#employer-verification">Verification</a></div><div><h5>Platform</h5><a href="#about">About</a><a href="#how-it-works">How it works</a><a href="#contact">Contact</a></div></div></div></footer>
-<footer class="fb"><div class="w"><span>© EMPLOY · Location-based jobs marketplace</span>
-<span><a href="#privacy">Privacy</a><a href="#terms">Terms</a><a href="#seeker-dashboard">Seeker</a><a href="#employer-dashboard">Employer</a><a href="#admin-dashboard">Admin</a></span></div></footer>
+<footer><div class="w"><div class="fc"><div><a class="logo" href="#home"><span class="logo-mark" aria-hidden="true">E</span><span>EMPLOY</span></a><p data-i18n="footTagline">Location-intelligent hiring that connects local talent with verified employers.</p></div><div><h5 data-i18n="footSeekersH">Job seekers</h5><a href="#jobs" data-i18n="footBrowseJobs">Browse jobs</a><a href="#companies" data-i18n="footCompanies">Companies</a><a href="#seeker-dashboard" data-i18n="footDashboard">Dashboard</a></div><div><h5 data-i18n="footEmployersH">Employers</h5><a href="#register" data-i18n="footPostJob">Post a job</a><a href="#employer-dashboard" data-i18n="footDashboard">Dashboard</a><a href="#employer-verification" data-i18n="footVerification">Verification</a></div><div><h5 data-i18n="footPlatformH">Platform</h5><a href="#about" data-i18n="footAbout">About</a><a href="#how-it-works" data-i18n="footHow">How it works</a><a href="#contact" data-i18n="footContact">Contact</a></div></div></div></footer>
+<footer class="fb"><div class="w"><span data-i18n="footCopy">© EMPLOY · Location-based jobs marketplace</span>
+<span><a href="#privacy" data-i18n="footPrivacy">Privacy</a><a href="#terms" data-i18n="footTerms">Terms</a><a href="#seeker-dashboard" data-i18n="footSeeker">Seeker</a><a href="#employer-dashboard" data-i18n="footEmployer">Employer</a><a href="#admin-dashboard" data-i18n="footAdmin">Admin</a></span></div></footer>
 <button class="btn totop" id="totop" type="button" aria-label="Back to top">↑</button>
 <div class="fab-stack" aria-hidden="false">
-  <div class="fab-row"><span class="fab-label">Hear how EMPLOY works</span><button class="fab-circle fab-voice" type="button" data-act="voiceintro" data-log="float-ac" aria-label="Hear how EMPLOY works"><svg class="fab-ico ico-speaker" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="10.5 5 5.8 8.5 2.5 8.5 2.5 15.5 5.8 15.5 10.5 19" fill="currentColor" stroke="none"/><path d="M16.2 5.3a11 11 0 0 1 0 13.4M13 9a5 5 0 0 1 0 6"/></svg><svg class="fab-ico ico-stop" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" hidden><rect x="5" y="5" width="14" height="14" rx="3"/></svg></button></div>
+  <div class="fab-row"><span class="fab-label" data-i18n="fabVoice">Hear how EMPLOY works</span><button class="fab-circle fab-voice" type="button" data-act="voiceintro" data-log="float-ac" aria-label="Hear how EMPLOY works"><svg class="fab-ico ico-speaker" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="10.5 5 5.8 8.5 2.5 8.5 2.5 15.5 5.8 15.5 10.5 19" fill="currentColor" stroke="none"/><path d="M16.2 5.3a11 11 0 0 1 0 13.4M13 9a5 5 0 0 1 0 6"/></svg><svg class="fab-ico ico-stop" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" hidden><rect x="5" y="5" width="14" height="14" rx="3"/></svg></button></div>
   <div class="fab-row"><span class="fab-label"><i aria-hidden="true"></i>Questions? Ask EMPLOY AI</span><button class="fab-circle fab-chat" id="ai-fab" type="button" data-act="aifab" aria-label="Toggle EMPLOY AI Chat"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 8V4.5M9 2.8h6"/><circle cx="9.3" cy="14" r="1.15" fill="currentColor" stroke="none"/><circle cx="14.7" cy="14" r="1.15" fill="currentColor" stroke="none"/><path d="M9 17.2h6" stroke-width="1.4"/><path d="M2.5 13v3M21.5 13v3"/></svg><i class="fab-badge" aria-hidden="true"></i></button></div>
 </div>
 <div class="ai-drawer" id="ai-drawer" role="dialog" aria-label="EMPLOY AI Assistant" hidden>
@@ -2139,6 +2286,7 @@ html[data-theme="light"] .onboard-skip:hover { color: #0f172a; }
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="/app.js"></script>
+<script src="/i18n-hi.js"></script>
 <script src="/api.js"></script>
 </body>
 </html>
