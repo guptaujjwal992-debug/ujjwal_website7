@@ -1260,7 +1260,8 @@ html:not([data-theme="light"]) .btn.pri { box-shadow: 0 10px 26px -8px rgba(99, 
 /* Sections & Grids */
 section.s { padding: 72px 0; }
 section.s.alt { background: rgba(255, 255, 255, 0.025); border-block: 1px solid var(--border); }
-.pg { padding: 34px 0 64px; }
+/* vertical padding only: .pg and .lay sit on .w, whose side gutters a shorthand would wipe */
+.pg { padding-top: 34px; padding-bottom: 64px; }
 .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
 .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
 .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
@@ -1445,7 +1446,7 @@ section.s.alt { background: rgba(255, 255, 255, 0.025); border-block: 1px solid 
 @keyframes bk { 50% { opacity: 0; } }
 
 /* Workspaces */
-.lay { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 22px; padding: 26px 0 64px; }
+.lay { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 22px; padding-top: 26px; padding-bottom: 64px; }
 .lay > * { min-width: 0; }
 .sb {
   padding: 12px;
@@ -2111,7 +2112,7 @@ footer a:hover { color: #fff; }
   .b4, .b5, .b6, .b7 { grid-column: span 12; }
 }
 @media (max-width: 600px) {
-  .w { padding: 0 16px; }
+  .w { padding-left: 16px; padding-right: 16px; }
   .sf { flex-direction: column; }
   /* stacked search: the row layout's 150px flex-basis would otherwise become a 150px-tall input */
   .sf input { flex: 0 0 auto; min-height: 46px; }
@@ -2169,6 +2170,65 @@ footer a:hover { color: #fff; }
 @media (max-width: 340px) {
   .ind-card { padding: 10px !important; gap: 8px; }
   .ind-ic { width: 32px; height: 32px; }
+}
+
+/* Phone spacing: one scale (4 / 8 / 12 / 16 / 20 / 24 / 48) for the gaps between sections, cards and text */
+@media (max-width: 600px) {
+  /* page and section rhythm */
+  .pg { padding-top: 24px; padding-bottom: 48px; }
+  .lay { padding-top: 16px; padding-bottom: 48px; gap: 16px; }
+  section.s { padding: 48px 0; }
+  .hero { padding: 32px 0 48px; }
+  .hero-grid { gap: 32px; }
+  .sec-head { gap: 12px; margin-bottom: 20px; }
+  .sec-head h2:last-child { margin-bottom: 0; }
+
+  /* hero copy */
+  h1 { margin-bottom: 16px; }
+  .sub { font-size: 16px; margin-bottom: 20px; }
+  .sf { gap: 8px; padding: 8px; margin-bottom: 16px; }
+  .qchips { gap: 8px; margin: 0 0 16px; }
+  .hero-acts { gap: 8px; margin-bottom: 24px; }
+  .hero-acts .btn { flex: 1 1 calc(50% - 4px); justify-content: center; min-width: 0; }
+  .hs { gap: 12px; padding-top: 20px; }
+
+  /* cards and grids */
+  .g2, .g3, .bento, .disc { gap: 12px; }
+  .gl.c { padding: 16px; }
+  .cta-employer { padding: 20px 16px !important; gap: 16px !important; }
+  .cta-employer-main { gap: 12px; }
+  .role-pane { padding: 16px; gap: 16px; margin-bottom: 16px; }
+  .role-pane-main { gap: 12px; min-width: 0; }
+  .role-tabs { margin-bottom: 12px; }
+  .stage3d { gap: 40px; padding: 24px 16px; }
+  .g2 > .stage3d { margin-top: 12px; }
+  .loc-bar { padding: 12px 16px; margin-bottom: 12px; }
+  .tb { margin-bottom: 12px; }
+  form.f { gap: 16px; }
+  .doc { gap: 20px; }
+  .doc .sec { margin-top: 40px !important; }
+  .doc .sec:first-child { margin-top: 0 !important; }
+  .hiw-col-head { gap: 12px; margin-bottom: 16px; }
+
+  /* text inside cards */
+  .ai-home-grid { gap: 20px; }
+  .ai-home-info { gap: 12px; }
+  .ai-home-info .tag { margin-bottom: 0; }
+  .ai-home-info .chips, .ai-home-info .qs { margin-top: 4px; }
+  .qs { gap: 8px; }
+  .opt { margin-top: 8px; }
+  .bento-ic { margin-bottom: 12px; }
+  .ul li { margin: 8px 0; }
+  /* badges and buttons that sit inline in a paragraph or card: keep 8px between wrapped rows and neighbours */
+  p > .bd { margin: 0 4px 8px 0; }
+  .g2 > .gl.c > .btn { margin-right: 4px; }
+
+  /* footer: columns on the same grid as the page, links flush with the text above them */
+  footer { padding: 24px 0; }
+  .fc { gap: 24px 16px; padding: 8px 0; }
+  .fc a { margin-bottom: 8px; }
+  .fb .w { flex-direction: column; gap: 8px; }
+  .fb a { margin: 0 16px 0 0; }
 }
 
 /* Laptop widths: the logged-in header (Dashboard + Log out) ran ~6px past the right edge at 1280px */
