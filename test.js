@@ -23,6 +23,14 @@ server.listen(0, async () => {
   let seeker, employer, admin, jobId, appId;
 
   await t('serves the web app', async () => { const r = await fetch(base + '/'); assert.equal(r.status, 200); assert.match(r.headers.get('content-security-policy'), /default-src 'self'/); });
+  await t('static files revalidate: matching ETag gets a bodyless 304, a stale one gets the file', async () => {
+    const r = await fetch(base + '/app.js'); const tag = r.headers.get('etag');
+    assert.equal(r.status, 200); assert.ok(tag); assert.equal(r.headers.get('cache-control'), 'no-cache');
+    const hit = await fetch(base + '/app.js', { headers: { 'If-None-Match': tag } });
+    assert.equal(hit.status, 304); assert.equal((await hit.arrayBuffer()).byteLength, 0); assert.equal(hit.headers.get('etag'), tag);
+    assert.equal((await fetch(base + '/app.js', { headers: { 'If-None-Match': tag.replace(/^W\//, '') } })).status, 304);
+    assert.equal((await fetch(base + '/app.js', { headers: { 'If-None-Match': '"stale"' } })).status, 200);
+  });
   await t('public job search by radius returns seeded jobs sorted by distance', async () => {
     const r = await call('GET', '/api/jobs?radius=15'); assert.equal(r.status, 200);
     assert.ok(r.body.jobs.length >= 5); const d = r.body.jobs.map((j) => j.distanceKm);

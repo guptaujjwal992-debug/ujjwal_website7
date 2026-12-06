@@ -9,6 +9,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -149,7 +151,7 @@ html[data-theme="light"] .ly {
 html[data-theme="light"] .l1 { background: rgba(34, 211, 238, 0.55); }
 html[data-theme="light"] .l2 { background: rgba(59, 130, 246, 0.55); }
 html[data-theme="light"] .l3 { background: rgba(139, 92, 246, 0.6); }
-html[data-theme="light"] .notif-pop {
+html[data-theme="light"] .notif-pop, html[data-theme="light"] .ai-drawer {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(244, 247, 253, 0.98));
   border-color: rgba(15, 23, 42, 0.14);
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
@@ -2286,6 +2288,57 @@ footer a:hover { color: #fff; }
 @keyframes nav-dim-in { from { opacity: 0; } }
 /* Touch screens: a vertical swipe on the map scrolls the page (it used to trap the scroll); drag sideways to move the map */
 @media (pointer: coarse) { .map { touch-action: pan-y; } }
+
+/* Phones, tablets and touch screens: cheaper rendering.
+   Frosted-glass blur on ~130 elements, a fixed five-gradient page background and decorative animations that repaint
+   every frame made scrolling stutter on phone GPUs. Surfaces keep their look with a slightly more solid tint. */
+@media (max-width: 960px), (pointer: coarse) {
+  :root { --glass-tint: rgba(14, 16, 42, 0.78); }
+  html[data-theme="light"] { --glass-tint: rgba(255, 255, 255, 0.88); }
+  *, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  /* surfaces that float over scrolling content need a solid backing now that nothing blurs what is behind them */
+  nav.top { background: rgb(9, 10, 30); }
+  html[data-theme="light"] nav.top { background: #fff; }
+  .toast { background: rgb(22, 26, 58); }
+  html[data-theme="light"] .toast { background: #fff; }
+
+  /* page background: one fixed layer the compositor keeps, instead of background-attachment: fixed repainting on scroll */
+  body, html[data-theme="light"] body { background: none; }
+  body::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100vh;
+    height: 100lvh;
+    z-index: -1;
+    pointer-events: none;
+    background:
+    radial-gradient(46% 38% at 10% 8%, rgba(139, 92, 246, 0.32), transparent 70%),
+    radial-gradient(42% 36% at 90% 10%, rgba(59, 130, 246, 0.28), transparent 70%),
+    radial-gradient(44% 38% at 80% 88%, rgba(16, 185, 129, 0.18), transparent 70%),
+    radial-gradient(40% 38% at 12% 86%, rgba(34, 211, 238, 0.15), transparent 70%),
+    linear-gradient(140deg, #07061a, #050b1c 52%, #040d16);
+  }
+  html[data-theme="light"] body::after {
+    background:
+    radial-gradient(46% 38% at 10% 8%, rgba(139, 92, 246, 0.14), transparent 70%),
+    radial-gradient(42% 36% at 90% 10%, rgba(59, 130, 246, 0.14), transparent 70%),
+    radial-gradient(44% 38% at 80% 88%, rgba(16, 185, 129, 0.1), transparent 70%),
+    radial-gradient(40% 38% at 12% 86%, rgba(34, 211, 238, 0.1), transparent 70%),
+    linear-gradient(140deg, #f3f0ff, #eaf2ff 52%, #e9fbf6);
+  }
+
+  /* decorative loops that repaint large areas every frame (gradient sweeps, glow pulses); transform-only ones stay */
+  .gt, .orb, .trust-strip::before, .hero-3d-wrap .shot::before, .ai-fancy::before, .ai-av, .cta-employer-decor { animation: none !important; }
+  html:not([data-theme="light"]) .gt { filter: none; }
+  /* particle canvas: pointer-driven, so it is not started on touch screens (see fx() in app.js) */
+  #fx { display: none; }
+}
+
+/* Sections scrolled out of view: pause their animations (class set by watchOff() in app.js) */
+.offscr, .offscr *, .offscr *::before, .offscr *::after { animation-play-state: paused !important; }
 @media (max-width: 960px) {
   /* Jobs list view: filters fold behind a toggle so the vacancies come first */
   .disc.l .fp { display: none; }

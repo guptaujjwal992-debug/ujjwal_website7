@@ -1450,14 +1450,30 @@ async function handleApi(req, res, url) {
   if (out && out.status && out.data) return send(res, out.status, out.data);
   send(res, 200, out);
 }
+const ETAGS = new Map();   // file path -> { m: mtimeMs, s: size, tag }, re-hashed when the file changes
+function staticEtag(f) {
+  const st = fs.statSync(f), c = ETAGS.get(f);
+  if (c && c.m === st.mtimeMs && c.s === st.size) return c.tag;
+  const tag = 'W/"' + crypto.createHash('sha1').update(fs.readFileSync(f)).digest('base64url').slice(0, 22) + '"';
+  ETAGS.set(f, { m: st.mtimeMs, s: st.size, tag });
+  return tag;
+}
 function serveStatic(req, res, url) {
   let p;
   try { p = decodeURIComponent(url.pathname); } catch { return send(res, 400, { error: 'Bad request' }); }
   if (p === '/' || !path.extname(p)) p = '/index.html';
   const f = path.normalize(path.join(PUBLIC, p));
   if (!f.startsWith(PUBLIC + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return send(res, 404, { error: 'Not found' });
+  // Browsers still check on every visit (no-cache), but an unchanged file costs a bodyless 304 instead of a
+  // full download. The tag is a content hash; weak, because the proxy in front may compress the body.
+  const etag = staticEtag(f);
+  const inm = req.headers['if-none-match'];
+  if (inm && inm.split(',').some((t) => t.trim().replace(/^W\//, '') === etag.slice(2))) {
+    res.writeHead(304, { ...SEC_HEADERS, 'Cache-Control': 'no-cache', ETag: etag });
+    return res.end();
+  }
   const buf = fs.readFileSync(f);
-  send(res, 200, buf, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+  send(res, 200, buf, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache', ETag: etag });
 }
 const server = http.createServer(async (req, res) => {
   try {
