@@ -78,7 +78,7 @@ function SUGG(list, radiusKm) {
 }
 function BARS(d, title) {
   var mx = Math.max.apply(null, d.map(function (x) { return x.count; }).concat([1]));
-  return '<div class="gl c"><h3>' + title + '</h3><div class="bars" style="margin:14px 0 26px">' + d.map(function (x) { return '<div style="height:' + Math.max(4, Math.round(x.count / mx * 100)) + '%" title="' + x.count + '"><span>' + esc(x.day.slice(5)) + '</span></div>'; }).join('') + '</div><p class="mu">Total this week: ' + d.reduce(function (a, x) { return a + x.count; }, 0) + '</p></div>';
+  return '<div class="gl c"><h3>' + title + '</h3><div class="bars" style="margin:14px 0 26px">' + d.map(function (x, i) { return '<div style="--i:' + i + ';height:' + Math.max(4, Math.round(x.count / mx * 100)) + '%" title="' + x.count + '"><span>' + esc(x.day.slice(5)) + '</span></div>'; }).join('') + '</div><p class="mu">Total this week: ' + d.reduce(function (a, x) { return a + x.count; }, 0) + '</p></div>';
 }
 function btn(label, act, id, cls, extra) { return '<button class="btn sm ' + (cls || '') + '" data-act="' + act + '" data-id="' + esc(id) + '"' + (extra || '') + '>' + label + '</button>'; }
 function JC2(j, extra) {
