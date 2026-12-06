@@ -7,6 +7,7 @@ var D = {
 'Log in for personal alerts →': 'निजी अलर्ट के लिए लॉग इन करें →',
 'Explore jobs': 'नौकरियां देखें',
 'VERIFIED': 'सत्यापित', 'LIVE': 'लाइव', 'ALERT': 'अलर्ट',
+'Open menu': 'मेनू खोलें', 'Close menu': 'मेनू बंद करें',
 'View job': 'नौकरी देखें',
 'Mark all read': 'सभी पढ़ी हुई करें', 'Mark all as read': 'सभी पढ़ी हुई करें',
 'All notifications →': 'सभी सूचनाएं →',

@@ -2161,29 +2161,69 @@ footer a:hover { color: #fff; }
   .map { min-height: 360px; }
 }
 @media (max-width: 600px) {
-  /* Header controls may never push the page wider than the phone: they shrink, and long labels truncate */
-  nav.top .w > div:last-child { min-width: 0; }
-  #auth { min-width: 0; flex: 0 1 auto; }
-  #auth .btn { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-block; line-height: 34px; }
   /* AI suggestion chips wrap instead of running off the screen */
   .ai-q { max-width: 100%; white-space: normal; text-align: left; height: auto; }
   .ind-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .ind-card h3 { overflow-wrap: anywhere; }
 }
-@media (max-width: 400px) {
-  .ui-lang::before, .ui-lang button { width: 30px; }
-  html[lang="hi"] .ui-lang::before { transform: translateX(30px); }
-  #auth { gap: 6px; }
-  #auth .btn { padding: 0 9px; font-size: 13px; }
-}
 @media (max-width: 340px) {
-  nav.top .w > div:last-child { gap: 4px; }
-  #theme-toggle, #nav-bell { width: 32px; min-width: 32px; }
-  #auth { gap: 4px; }
-  #auth .btn { padding: 0 7px; font-size: 12px; }
   .ind-card { padding: 10px !important; gap: 8px; }
   .ind-ic { width: 32px; height: 32px; }
 }
+
+/* Laptop widths: the logged-in header (Dashboard + Log out) ran ~6px past the right edge at 1280px */
+@media (min-width: 961px) and (max-width: 1340px) {
+  nav.top .w { gap: 10px; }
+  .links { gap: 2px; }
+  .links a { padding: 7px 9px; }
+}
+
+/* Tablet-landscape / small laptops: logo + links + controls do not fit one row (the account buttons were pushed off the right edge), so the links take a second row */
+@media (min-width: 961px) and (max-width: 1180px) {
+  nav.top .w { display: flex; flex-wrap: wrap; justify-content: space-between; height: auto; padding-top: 10px; padding-bottom: 6px; row-gap: 4px; }
+  .links { order: 3; flex: 0 0 100%; justify-content: center; }
+}
+
+/* ---------- Phone header: one slim row (logo, alerts, menu); everything else lives in the menu ---------- */
+.nav-menu { display: none; }
+@media (max-width: 600px) {
+  nav.top .w { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; height: auto; min-height: 56px; padding-top: 0; padding-bottom: 0; column-gap: 8px; row-gap: 0; }
+  nav.top .w > div:first-child { order: 0; margin-right: auto; min-height: 56px; }
+  nav.top .w > div:last-child { display: contents; }
+  .notif-wrap { order: 1; }
+  #nav-bell, .nav-menu { width: 40px; height: 40px; min-width: 40px; padding: 0; border-radius: 12px; }
+  .nav-menu { order: 2; display: inline-grid; place-items: center; }
+  .nav-menu-ic { position: relative; display: block; width: 18px; height: 14px; }
+  .nav-menu-ic i { position: absolute; left: 0; right: 0; height: 2px; border-radius: 2px; background: currentColor; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s, top 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+  .nav-menu-ic i:nth-child(1) { top: 0; }
+  .nav-menu-ic i:nth-child(2) { top: 6px; }
+  .nav-menu-ic i:nth-child(3) { top: 12px; }
+  nav.top.open .nav-menu { border-color: var(--accent-3); }
+  nav.top.open .nav-menu-ic i:nth-child(1) { top: 6px; transform: rotate(45deg); }
+  nav.top.open .nav-menu-ic i:nth-child(2) { opacity: 0; }
+  nav.top.open .nav-menu-ic i:nth-child(3) { top: 6px; transform: rotate(-45deg); }
+
+  /* closed: only the bar */
+  .links, nav.top .ui-lang, #theme-toggle, #auth { display: none; }
+
+  /* open: links as a list, then preferences, then the account buttons */
+  nav.top.open .links { display: flex; order: 3; flex: 0 0 100%; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 2px; overflow: visible; padding: 8px 0 10px; border-top: 1px solid var(--border); font-size: 16px; animation: nav-sheet-in 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+  nav.top.open .links a { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px; font-size: 16px; border-radius: 12px; }
+  nav.top.open .links a::after { content: "\203A"; font-size: 18px; line-height: 1; opacity: 0.45; }
+  nav.top.open .links a:hover { transform: none; }
+  nav.top.open .ui-lang { display: inline-flex; order: 4; height: 40px; margin-top: 12px; }
+  nav.top.open .ui-lang::before, nav.top.open .ui-lang button { height: 32px; width: 44px; }
+  html[lang="hi"] nav.top.open .ui-lang::before { transform: translateX(44px); }
+  nav.top.open #theme-toggle { display: inline-flex; order: 5; width: 40px; height: 40px; padding: 0; border-radius: 12px; margin: 12px 0 0 auto; }
+  nav.top.open #auth { display: flex; order: 6; flex: 0 0 100%; gap: 10px; margin: 12px 0 0; padding: 12px 0 16px; border-top: 1px solid var(--border); }
+  nav.top.open #auth .btn { flex: 1 1 0; min-width: 0; height: 46px; padding: 0 12px; border-radius: 13px; font-size: 15px; justify-content: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* dim the page under the open menu; a tap there closes it */
+  nav.top.open::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 100vh; background: rgba(3, 4, 18, 0.62); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: nav-dim-in 0.25s ease; }
+  html[data-theme="light"] nav.top.open::after { background: rgba(15, 23, 42, 0.32); }
+}
+@keyframes nav-sheet-in { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes nav-dim-in { from { opacity: 0; } }
 /* Touch screens: a vertical swipe on the map scrolls the page (it used to trap the scroll); drag sideways to move the map */
 @media (pointer: coarse) { .map { touch-action: pan-y; } }
 @media (max-width: 960px) {
@@ -2336,8 +2376,8 @@ html[data-theme="light"] .onboard-skip:hover { color: #0f172a; }
 <body>
 <div id="scrollbar" aria-hidden="true"></div>
 <nav class="top"><div class="w"><div><a class="logo" href="#home"><span class="logo-mark" aria-hidden="true">E</span><span>EMPLOY</span></a></div>
-<div class="links"><a href="#jobs" data-i18n="navJobs">Jobs</a><a href="#automation" data-i18n="navAiSearch">AI Search</a><a href="#companies" data-i18n="navCompanies">Companies</a><a href="#how-it-works" data-i18n="navHow">How it works</a><a href="#features" data-i18n="navFeatures">Features</a><a href="#options" data-i18n="navDirectory">Directory</a><a href="#contact" data-i18n="navContact">Contact</a></div>
-<div><span class="ui-lang" role="group" aria-label="Site language / भाषा"><button type="button" data-ui-lang="en" aria-pressed="false" title="English">EN</button><button type="button" data-ui-lang="hi" aria-pressed="false" title="हिन्दी">हिं</button></span> <button class="btn sm" id="theme-toggle" type="button" data-act="toggletheme" aria-label="Switch to light theme" aria-pressed="false"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5A8.5 8.5 0 1 1 11.5 3a7 7 0 0 0 9.5 9.5z"/></svg></button> <button class="btn sm" data-onclick="cp()" aria-label="Open command palette">⌘K</button> <span class="notif-wrap"><button class="btn sm nav-bell" id="nav-bell" type="button" data-act="navbell" aria-label="Notifications" aria-expanded="false"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> <em class="nav-bell-cnt" id="nav-bell-cnt" hidden>0</em></button><div class="notif-pop" id="notif-pop" role="dialog" aria-label="Notifications panel" hidden></div></span> <span id="auth"><a class="btn sm" href="#login" data-i18n="navLogin">Log in</a> <a class="btn sm pri" href="#register" data-i18n="navRegister">Register</a></span></div></div></nav>
+<div class="links" id="nav-links"><a href="#jobs" data-i18n="navJobs">Jobs</a><a href="#automation" data-i18n="navAiSearch">AI Search</a><a href="#companies" data-i18n="navCompanies">Companies</a><a href="#how-it-works" data-i18n="navHow">How it works</a><a href="#features" data-i18n="navFeatures">Features</a><a href="#options" data-i18n="navDirectory">Directory</a><a href="#contact" data-i18n="navContact">Contact</a></div>
+<div><span class="ui-lang" role="group" aria-label="Site language / भाषा"><button type="button" data-ui-lang="en" aria-pressed="false" title="English">EN</button><button type="button" data-ui-lang="hi" aria-pressed="false" title="हिन्दी">हिं</button></span> <button class="btn sm" id="theme-toggle" type="button" data-act="toggletheme" aria-label="Switch to light theme" aria-pressed="false"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5A8.5 8.5 0 1 1 11.5 3a7 7 0 0 0 9.5 9.5z"/></svg></button> <button class="btn sm" data-onclick="cp()" aria-label="Open command palette">⌘K</button> <span class="notif-wrap"><button class="btn sm nav-bell" id="nav-bell" type="button" data-act="navbell" aria-label="Notifications" aria-expanded="false"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> <em class="nav-bell-cnt" id="nav-bell-cnt" hidden>0</em></button><div class="notif-pop" id="notif-pop" role="dialog" aria-label="Notifications panel" hidden></div></span> <span id="auth"><a class="btn sm" href="#login" data-i18n="navLogin">Log in</a> <a class="btn sm pri" href="#register" data-i18n="navRegister">Register</a></span> <button class="btn sm nav-menu" id="nav-menu" type="button" data-act="navmenu" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span class="nav-menu-ic" aria-hidden="true"><i></i><i></i><i></i></span></button></div></div></nav>
 <div class="bar" id="notif-bar" role="region" aria-label="Live notification bar"><div class="w notif-bar-w"><div class="notif-bar-main"><span class="notif-dot" aria-hidden="true"></span><span class="notif-tag" id="notif-bar-tag">LIVE</span><span class="notif-msg" id="notif-bar-msg" data-i18n="notifDefault">Loading latest updates and nearby opportunities…</span></div><div class="notif-bar-acts"><a class="btn sm" id="notif-bar-link" href="#jobs" data-i18n="notifBrowse">Browse jobs</a><button class="btn sm" id="notif-bar-prev" type="button" data-act="nbprev" aria-label="Previous alert" hidden>‹</button><button class="btn sm" id="notif-bar-next" type="button" data-act="nbnext" aria-label="Next alert" hidden>›</button><button class="btn sm pri" id="notif-bar-read" type="button" data-act="readall" hidden data-i18n="notifMarkRead">Mark read</button><button class="btn sm" id="notif-bar-all" type="button" data-act="navbell" data-i18n="notifAlerts">Alerts</button><button class="notif-x" id="notif-bar-close" type="button" data-act="nbhide" aria-label="Hide notification bar">×</button></div></div><i class="notif-prog" id="notif-prog" aria-hidden="true"></i></div>
 <main id="app"></main>
 <footer><div class="w"><div class="fc"><div><a class="logo" href="#home"><span class="logo-mark" aria-hidden="true">E</span><span>EMPLOY</span></a><p data-i18n="footTagline">Location-intelligent hiring that connects local talent with verified employers.</p></div><div><h5 data-i18n="footSeekersH">Job seekers</h5><a href="#jobs" data-i18n="footBrowseJobs">Browse jobs</a><a href="#companies" data-i18n="footCompanies">Companies</a><a href="#seeker-dashboard" data-i18n="footDashboard">Dashboard</a></div><div><h5 data-i18n="footEmployersH">Employers</h5><a href="#register" data-i18n="footPostJob">Post a job</a><a href="#employer-dashboard" data-i18n="footDashboard">Dashboard</a><a href="#employer-verification" data-i18n="footVerification">Verification</a></div><div><h5 data-i18n="footPlatformH">Platform</h5><a href="#about" data-i18n="footAbout">About</a><a href="#how-it-works" data-i18n="footHow">How it works</a><a href="#contact" data-i18n="footContact">Contact</a></div></div></div></footer>

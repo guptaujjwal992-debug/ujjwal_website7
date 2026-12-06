@@ -1315,6 +1315,27 @@ act('onboardskip', function () {
   try { sessionStorage.setItem('employ_onboard_skipped', '1'); } catch (e) {}
   hideOnboard();
 });
+/* phone header: the menu button opens the links, language, theme and account controls */
+function setNavMenu(open) {
+  var n = document.querySelector('nav.top'), b = $('nav-menu');
+  if (!n || !b) return;
+  n.classList.toggle('open', !!open);
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  b.setAttribute('aria-label', TL(open ? 'Close menu' : 'Open menu'));
+}
+act('navmenu', function () {
+  var n = document.querySelector('nav.top');
+  setNavMenu(!(n && n.classList.contains('open')));
+});
+window.addEventListener('hashchange', function () { setNavMenu(false); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setNavMenu(false); });
+document.addEventListener('click', function (e) {
+  var n = document.querySelector('nav.top');
+  if (!n || !n.classList.contains('open')) return;
+  var t = e.target;
+  /* the dimmed area (the nav's own ::after), anywhere outside, a destination or the bell */
+  if (t === n || !n.contains(t) || (t.closest && t.closest('.links a, #auth a, #auth button, #nav-bell, .logo'))) setNavMenu(false);
+});
 /* jobs page (phones/tablets): show or hide the filter form above the list */
 act('jobfilters', function (el) {
   var d = $('disc'); if (!d) return;
