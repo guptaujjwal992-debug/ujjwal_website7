@@ -1307,7 +1307,22 @@ act('onboardpick', function (el) {
   var cta = document.querySelector('.onboard-cta');
   if (cta) { cta.disabled = false; cta.textContent = tt('onbCtaPick').replace('{cat}', catName(ONBOARD_PICK)); }
 });
-act('onboardskip', function () { hideOnboard(); });
+/* closing the picker is remembered for this browser session, so it does not come back on every visit to the home page */
+function onboardSettled() {
+  try { return !!(localStorage.getItem('employ_job_category_chosen') || sessionStorage.getItem('employ_onboard_skipped')); } catch (e) { return true; }
+}
+act('onboardskip', function () {
+  try { sessionStorage.setItem('employ_onboard_skipped', '1'); } catch (e) {}
+  hideOnboard();
+});
+/* jobs page (phones/tablets): show or hide the filter form above the list */
+act('jobfilters', function (el) {
+  var d = $('disc'); if (!d) return;
+  var open = d.className === 'disc l' && d.getAttribute('data-filters') === 'open';
+  d.className = 'disc l';
+  if (open) d.removeAttribute('data-filters'); else d.setAttribute('data-filters', 'open');
+  el.setAttribute('aria-expanded', open ? 'false' : 'true');
+});
 act('onboardgo', function () {
   if (!ONBOARD_PICK) return;
   try { localStorage.setItem('employ_job_category_chosen', '1'); } catch (e) {}
@@ -1329,10 +1344,10 @@ window.afterRender = function (h) {
   /* first render of a page load: ask on any entry page (deep links, #jobs, ...), not only on home */
   if (!window.__onbChecked) {
     window.__onbChecked = true;
-    try { if (!localStorage.getItem('employ_job_category_chosen')) showOnboard(); } catch (e) {}
+    if (!onboardSettled()) showOnboard();
   }
   if (h === 'home') {
-    try { if (!localStorage.getItem('employ_job_category_chosen')) showOnboard(); } catch (e) {}
+    if (!onboardSettled()) showOnboard();
     var activeRoleBtn = document.querySelector('.role-tabs button.pri');
     if (activeRoleBtn) positionRoleThumb(activeRoleBtn);
     var pill = document.querySelector('.pill2');

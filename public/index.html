@@ -2113,6 +2113,8 @@ footer a:hover { color: #fff; }
 @media (max-width: 600px) {
   .w { padding: 0 16px; }
   .sf { flex-direction: column; }
+  /* stacked search: the row layout's 150px flex-basis would otherwise become a 150px-tall input */
+  .sf input { flex: 0 0 auto; min-height: 46px; }
   .sf input:first-child { border-right: 0; border-bottom: 1px solid var(--border); border-radius: 8px 8px 0 0; }
   .sf .btn { width: 100%; }
   .fc { grid-template-columns: 1fr 1fr; }
@@ -2125,6 +2127,74 @@ footer a:hover { color: #fff; }
   .fab-circle { width: 50px; height: 50px; font-size: 21px; }
   .fab-voice { width: 40px; height: 40px; font-size: 17px; }
   .totop { left: 14px; bottom: 14px; width: 40px; height: 40px; }
+  /* Role switcher: three equal tabs that fit the screen instead of forcing the page wider than the phone */
+  .role-tabs { display: flex; gap: 4px; max-width: 100%; }
+  .role-tabs button { flex: 1 1 auto; min-width: 0; padding-left: 6px; padding-right: 6px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .role-tabs button .ico-svg { display: none; }
+
+  /* Hero: the orbit graphic sat on top of the trending chips and buttons */
+  .hero .scene { display: none; }
+
+  /* 16px form text: iOS zooms the whole page when a smaller field takes focus */
+  input, select, textarea { font-size: 16px; }
+
+  /* Notification list: anchor to the header (full width) instead of the bell, which pushed it off the left edge */
+  .notif-wrap { position: static; }
+  .notif-pop { left: 12px; right: 12px; top: calc(100% + 8px); width: auto; max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px); overflow-y: auto; }
+
+  /* Alert bar: give the message the room (two lines) instead of "Staff …" */
+  .notif-tag, #notif-bar-prev, #notif-bar-next { display: none !important; }
+  .notif-msg { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: 12.5px; line-height: 1.35; }
+  .notif-bar-w { flex-wrap: nowrap; }
+
+  /* Industries: two compact columns instead of twelve full-width rows */
+  .ind-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ind-card { align-items: center; gap: 10px; padding: 12px !important; }
+  .ind-card p, .ind-arr { display: none; }
+  .ind-card h3 { font-size: 13.5px; line-height: 1.3; margin: 0; }
+  .ind-ic { width: 36px; height: 36px; border-radius: 10px; }
+
+  /* Chat headers: title on one line, controls wrap underneath when tight */
+  .ai-chat-head { flex-wrap: wrap; row-gap: 8px; }
+
+  /* Map: shorter, so the content under it is reachable */
+  .map { min-height: 360px; }
+}
+@media (max-width: 600px) {
+  /* Header controls may never push the page wider than the phone: they shrink, and long labels truncate */
+  nav.top .w > div:last-child { min-width: 0; }
+  #auth { min-width: 0; flex: 0 1 auto; }
+  #auth .btn { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-block; line-height: 34px; }
+  /* AI suggestion chips wrap instead of running off the screen */
+  .ai-q { max-width: 100%; white-space: normal; text-align: left; height: auto; }
+  .ind-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ind-card h3 { overflow-wrap: anywhere; }
+}
+@media (max-width: 400px) {
+  .ui-lang::before, .ui-lang button { width: 30px; }
+  html[lang="hi"] .ui-lang::before { transform: translateX(30px); }
+  #auth { gap: 6px; }
+  #auth .btn { padding: 0 9px; font-size: 13px; }
+}
+@media (max-width: 340px) {
+  nav.top .w > div:last-child { gap: 4px; }
+  #theme-toggle, #nav-bell { width: 32px; min-width: 32px; }
+  #auth { gap: 4px; }
+  #auth .btn { padding: 0 7px; font-size: 12px; }
+  .ind-card { padding: 10px !important; gap: 8px; }
+  .ind-ic { width: 32px; height: 32px; }
+}
+/* Touch screens: a vertical swipe on the map scrolls the page (it used to trap the scroll); drag sideways to move the map */
+@media (pointer: coarse) { .map { touch-action: pan-y; } }
+@media (max-width: 960px) {
+  /* Jobs list view: filters fold behind a toggle so the vacancies come first */
+  .disc.l .fp { display: none; }
+  .disc.l[data-filters="open"] .fp { display: block; }
+  /* the list scrolls with the page, not inside its own 560px box */
+  .disc .lc { max-height: none !important; overflow: visible !important; }
+  .disc .lc > div:last-child { padding-bottom: 0; }
+  .tg .tg-filters { margin-left: auto; }
+  .tg .tg-filters[aria-expanded="true"] { border-color: var(--accent-3); }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
